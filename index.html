@@ -170,6 +170,27 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
 .gmode{border:3px solid var(--line);background:var(--card);border-radius:24px;padding:16px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;display:flex;gap:14px;align-items:center;min-height:96px}
 .gmode.on{border-color:var(--deep);background:var(--mint)}.gmode svg{width:72px;height:72px;flex:none}.gmode b{font:800 20px "Baloo 2";display:block}
 .gstars{font-size:40px;color:#f2b400;letter-spacing:4px}
+
+.tlx{max-width:1000px;margin:18px auto 0;border-radius:28px;background:linear-gradient(180deg,#8fe3f0,#4fb8d8 70%,#2f8fb8);padding:18px;box-shadow:0 10px 0 var(--shadow);color:#24564C;min-height:520px;position:relative;overflow:hidden}
+.tlx .bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.tlx .pill{background:rgba(255,255,255,.9);border-radius:999px;padding:6px 14px;font:800 16px "Baloo 2",sans-serif}
+.tlx .chip{background:rgba(255,255,255,.75);border-color:transparent}.tlx .chip.on{background:#fff;border-color:#2F8F7A;color:#24564C}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px;perspective:900px}
+.fcard{aspect-ratio:16/9;border:0;background:none;padding:0;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .45s;min-height:72px}
+.fcard.up,.fcard.ok{transform:rotateY(180deg)}.fcard.ok{cursor:default}
+.fcard .fa,.fcard .fb{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;font:800 clamp(24px,5vw,44px) "Baloo 2",sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.fcard .fa{background:#fff2c9;color:#f0a030}.fcard .fb{background:#fff;color:#24564C;transform:rotateY(180deg)}.fcard.ok .fb{background:#b9ead8}
+.fcard .fb small{display:block;font:600 13px "Be Vietnam Pro",sans-serif;color:#5E847B;margin-top:-6px}
+.tbig{background:#fff;border-radius:26px;padding:20px;text-align:center;max-width:560px;margin:18px auto 0;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.tbig .ch{font:800 clamp(64px,12vw,110px) "Baloo 2",sans-serif;line-height:1;color:#2F8F7A}
+.tbig input{font:700 26px "Be Vietnam Pro",sans-serif;text-align:center;max-width:320px;margin:10px auto 0;display:block;letter-spacing:2px}
+.tfb{min-height:28px;margin-top:8px;font-weight:700}.tfb.ok{color:#2F8F7A}.tfb.no{color:#d9466a}
+.sea{position:relative;height:330px;margin-top:12px;border-radius:20px;background:rgba(255,255,255,.12);overflow:hidden}
+.bubble{position:absolute;padding:14px 22px;border-radius:999px;background:radial-gradient(circle at 30% 30%,#fff,#dff6fb 60%,#bfe9f3);color:#24564C;font:800 28px "Baloo 2",sans-serif;box-shadow:inset 0 -4px 0 rgba(47,143,184,.2);white-space:nowrap;transform:translateX(-50%)}
+.bubble.hit{background:#b9ead8;transition:opacity .4s,transform .4s;opacity:0;transform:translateX(-50%) scale(1.5)}
+.ttable{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
+.ttable div{background:rgba(255,255,255,.92);border-radius:14px;padding:8px;text-align:center;font-size:14px}.ttable b{font:800 22px "Baloo 2",sans-serif;display:block;color:#2F8F7A}
+@media(max-width:600px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.bubble{font-size:22px;padding:10px 16px}}
 @media(max-width:760px){.track,.qr{grid-template-columns:minmax(0,1fr)}.qr .code{max-width:240px;margin:0 auto;width:100%}}
 @media(max-width:600px){.podium{grid-template-columns:minmax(0,1fr);gap:26px}.pod.p1{order:1}.pod.p2{order:2}.pod.p3{order:3}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
@@ -225,12 +246,14 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
 </div></section>
 
 <section class="view band" id="v-tro-choi"><div class="wrap">
- <h1>Trò chơi tập dùng chuột</h1>
- <p class="muted">Dành cho các bé mới làm quen máy tính: tập di chuột, nhấp chuột, nhấp đúp và kéo thả qua các màn chơi dưới đại dương.</p>
+ <h1>Trò chơi tin học</h1>
+ <p class="muted">Dành cho các bé mới làm quen máy tính: tập dùng chuột (di chuột, nhấp, nhấp đúp, kéo thả) và ghi nhớ cách gõ tiếng Việt kiểu Telex.</p>
  <div class="gmodes">
   <button class="gmode on" type="button" data-gm="treasure"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#FFF2C9"/><path d="M32 12l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ff8c6b"/><circle cx="32" cy="30" r="3" fill="#fff"/></svg><span><b>Thu lượm kho báu</b><span class="small">4 màn: nhấp chuột, nhấp nhanh, nhấp đúp, kéo thả</span></span></button>
+  <button class="gmode" type="button" data-gm="telex"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#E8E3FA"/><rect x="12" y="20" width="40" height="26" rx="6" fill="#fff"/><text x="32" y="40" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#2F8F7A">aa=â</text></svg><span><b>Ghi nhớ bảng Telex</b><span class="small">Lật thẻ ghép đôi, gõ chữ có dấu, gõ từ trong bong bóng</span></span></button>
   <button class="gmode" type="button" data-gm="fish"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#DDF5EC"/><ellipse cx="30" cy="32" rx="16" ry="11" fill="#ff9f43"/><path d="M44 32l12-9v18z" fill="#ff9f43"/><circle cx="23" cy="29" r="3" fill="#24564C"/><circle cx="13" cy="20" r="4" fill="#8fd3f4"/></svg><span><b>Cá lớn nuốt cá bé</b><span class="small">Di chuột để bơi, nhấp chuột để lao nhanh</span></span></button>
  </div>
+ <div class="tlx" id="tlx" hidden></div>
  <div class="gwrap" id="gwrap"><canvas id="gcv" width="1000" height="620" aria-label="Khu vực trò chơi"></canvas>
   <div class="ghud" id="ghud" hidden><span id="g-lv"></span><span id="g-sc"></span><span id="g-tm"></span></div>
   <div class="gover" id="gover"></div></div>
@@ -885,8 +908,65 @@ const Game=(()=>{const cv=$('#gcv'),ctx=cv.getContext('2d'),W=1000,H=620;let mod
  cv.addEventListener('dblclick',e=>e.preventDefault());cv.addEventListener('contextmenu',e=>e.preventDefault());
  $('#gover').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.gstart)begin();else if(d.glv){over('');st.time=LV[st.lv].time;st.got=0;st.items=[];run=true}else if(d.gnext){st.lv++;st.got=0;st.items=[];showLevel()}else if(d.gretry){if(st.g==='treasure'){const lv=st.lv;tStart(lv);showLevel()}else begin()}else if(d.gmenu)menu()});
- document.addEventListener('click',e=>{const b=e.target.closest('[data-gm]');if(!b)return;mode=b.dataset.gm;document.querySelectorAll('[data-gm]').forEach(x=>x.classList.toggle('on',x===b));menu()});
- return{show(){if(vis)return;vis=true;if(!run)menu();last=performance.now();raf=requestAnimationFrame(loop)},hide(){vis=false;cancelAnimationFrame(raf);if(run){run=false;menu()}}}})();
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-gm]');if(!b)return;mode=b.dataset.gm;document.querySelectorAll('[data-gm]').forEach(x=>x.classList.toggle('on',x===b));const tx=mode==='telex';$('#tlx').hidden=!tx;$('#gwrap').hidden=tx;if(tx){run=false;cancelAnimationFrame(raf);window.TelexRef.show()}else{if(window.TelexRef)TelexRef.hide();if(!vis)return;cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);menu()}});
+ return{sfx:SFX,show(){if(vis)return;vis=true;if(mode==='telex'){Telex.show();return}if(!run)menu();last=performance.now();raf=requestAnimationFrame(loop)},hide(){vis=false;cancelAnimationFrame(raf);if(window.TelexRef)TelexRef.hide();if(run){run=false;menu()}}}})();
+
+
+/* ---------- Ghi nhớ bảng Telex ---------- */
+const Telex=(()=>{const el=$('#tlx');let sub='nho',tm=0,raf=0,st={};
+ const LET=[['aa','â'],['aw','ă'],['ee','ê'],['oo','ô'],['ow','ơ'],['uw','ư'],['dd','đ']],TONE=[['s','Dấu sắc','á'],['f','Dấu huyền','à'],['r','Dấu hỏi','ả'],['x','Dấu ngã','ã'],['j','Dấu nặng','ạ'],['z','Xóa dấu','a']];
+ const TMARK={'́':'s','̀':'f','̉':'r','̃':'x','̣':'j'};
+ function split(w){const d=w.normalize('NFD');let tone='',base='';for(const ch of d){if(TMARK[ch])tone=TMARK[ch];else base+=ch}return{base:base.normalize('NFC').toLowerCase(),tone}}
+ function parse(typed){let out='',tone='';const V=/[aăâeêioôơuưy]/;for(const k of typed.toLowerCase()){const L=out.slice(-1),P=out.slice(-2,-1);
+  if('sfrxj'.includes(k)&&V.test(out)){tone=k;continue}if(k==='z'&&V.test(out)){tone='';continue}
+  if(k==='a'&&L==='a'){out=out.slice(0,-1)+'â';continue}if(k==='e'&&L==='e'){out=out.slice(0,-1)+'ê';continue}if(k==='o'&&L==='o'){out=out.slice(0,-1)+'ô';continue}if(k==='d'&&L==='d'){out=out.slice(0,-1)+'đ';continue}
+  if(k==='w'){if(L==='a'){out=out.slice(0,-1)+'ă';continue}if(L==='o'){out=out.slice(0,-1)+'ơ';if(P==='u')out=out.slice(0,-2)+'ươ';continue}if(L==='u'){out=out.slice(0,-1)+'ư';continue}out+='ư';continue}
+  out+=k}return{base:out,tone}}
+ const okWord=(typed,target)=>{const a=parse(typed),b=split(target);return a.base===b.base&&a.tone===b.tone};
+ const okPhrase=(typed,target)=>{const t=typed.trim().split(/\s+/),g=target.trim().split(/\s+/);return t.length===g.length&&g.every((w,i)=>okWord(t[i],w))};
+ function hint(w){return w.split(' ').map(x=>{const{base,tone}=split(x);let o='';for(const c of base){const m={'â':'aa','ă':'aw','ê':'ee','ô':'oo','ơ':'ow','ư':'uw','đ':'dd'}[c];o+=m||c}return o+tone}).join(' ').replace(/uwow/g,'uow')}
+ const SFX=Game.sfx;
+ const table=()=>`<div class="ttable">${LET.map(x=>`<div><b>${x[1]}</b>gõ ${x[0]}</div>`).join('')}${TONE.map(x=>`<div><b>${x[2]}</b>${x[1]}: ${x[0]}</div>`).join('')}</div>`;
+ function frame(inner,info=''){el.innerHTML=`<div class="bar2"><div class="chips">${[['nho','1. Lật thẻ ghép đôi'],['chu','2. Gõ chữ có dấu'],['tu','3. Gõ từ bong bóng'],['bang','Bảng Telex']].map(x=>`<button type="button" class="chip ${sub===x[0]?'on':''}" data-tsub="${x[0]}">${x[1]}</button>`).join('')}</div>${info?`<span class="pill">${info}</span>`:''}</div>${inner}`}
+ function stop(){cancelAnimationFrame(raf);clearInterval(tm)}
+ /* 1. Lật thẻ */
+ function memory(round=0){stop();const pool=round===0?LET.slice(0,6).map(x=>[x[0],x[1],'']):TONE.slice(0,5).map(x=>[x[0],x[2],x[1]]).concat([['aw','ă','']]);
+  const cards=pool.flatMap((p,i)=>[{id:i,face:p[0],sub:'phím gõ'},{id:i,face:p[1],sub:p[2]||'chữ'}]).sort(()=>Math.random()-.5);
+  st={k:'nho',round,cards,open:[],ok:0,moves:0,t0:Date.now(),lock:false};drawMem()}
+ function drawMem(){if(st.k!=='nho')return;frame(`<p style="margin:12px 0 0;color:#fff;font-weight:600">${st.round===0?'Vòng 1: ghép phím gõ với chữ cái (ví dụ aa với â).':'Vòng 2: ghép phím gõ với dấu thanh (ví dụ s với á).'} Lật 2 thẻ, nếu khớp thì thẻ giữ lại.</p>
+  <div class="cards">${st.cards.map((c,i)=>`<button type="button" class="fcard ${c.ok?'ok':st.open.includes(i)?'up':''}" data-fc="${i}" aria-label="Thẻ ${i+1}"><span class="fa">?</span><span class="fb"><span>${esc(c.face)}<small>${esc(c.sub)}</small></span></span></button>`).join('')}</div>`,`Lượt lật: ${st.moves} · Đúng ${st.ok}/${st.cards.length/2}`)}
+ function flip(i){const c=st.cards[i];if(st.lock||c.ok||st.open.includes(i))return;st.open.push(i);SFX.pop();if(st.open.length===2){st.moves++;const[a,b]=st.open.map(j=>st.cards[j]);
+  if(a.id===b.id){a.ok=b.ok=true;st.ok++;st.open=[];SFX.coin();if(st.ok===st.cards.length/2)return setTimeout(memDone,500)}else{st.lock=true;const S0=st;setTimeout(()=>{if(st!==S0)return;st.open=[];st.lock=false;drawMem()},900)}}drawMem()}
+ function memDone(){if(st.k!=='nho')return;SFX.win();const sec=Math.round((Date.now()-st.t0)/1000),stars=st.moves<=st.cards.length/2+3?3:st.moves<=st.cards.length/2+7?2:1;
+  frame(`<div class="tbig"><div class="gstars">${'★'.repeat(stars)}<span style="color:#d3ece3">${'★'.repeat(3-stars)}</span></div><h2>Trí nhớ siêu đỉnh!</h2><p>${st.moves} lượt lật trong ${sec} giây.</p>${st.round===0?'<button class="btn" type="button" data-tmem="1">Sang vòng 2: dấu thanh</button>':'<button class="btn" type="button" data-tsub="chu">Sang cấp 2: gõ chữ có dấu</button>'}<button class="btn o" type="button" data-tmem="${st.round}">Chơi lại</button></div>`)}
+ /* 2. Gõ chữ */
+ const CHARS=['â','ă','ê','ô','ơ','ư','đ','á','à','ả','ã','ạ','ấ','ầ','ể','ồ','ớ','ừ','ữ','ặ','ọ','ý'];
+ function chars(){stop();st={k:'chu',list:CHARS.slice().sort(()=>Math.random()-.5).slice(0,12),i:0,ok:0,miss:0};drawChar()}
+ function drawChar(){if(st.k!=='chu')return;if(st.i>=st.list.length){SFX.win();return frame(`<div class="tbig"><div class="gstars">${'★'.repeat(st.miss<=1?3:st.miss<=4?2:1)}</div><h2>Gõ đúng ${st.ok}/${st.list.length} chữ!</h2><button class="btn" type="button" data-tsub="tu">Sang cấp 3: gõ từ bong bóng</button><button class="btn o" type="button" data-tsub="chu">Chơi lại</button></div>`)}
+  frame(`<div class="tbig"><p class="small muted" style="margin:0">Gõ phím Telex để ra chữ này rồi nhấn Enter</p><div class="ch">${esc(st.list[st.i])}</div><input id="tx-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gõ Telex"><div class="tfb" id="tx-fb"></div><button class="btn s o" type="button" data-thint="1">Gợi ý (-1 sao)</button></div>`,`Câu ${st.i+1}/${st.list.length} · Đúng ${st.ok}`);setTimeout(()=>$('#tx-in')?.focus(),30)}
+ function checkChar(v){const t=st.list[st.i],fb=$('#tx-fb');if(okWord(v,t)){SFX.coin();st.ok++;fb.className='tfb ok';fb.textContent='Chính xác!';st.i++;setTimeout(drawChar,500)}else{SFX.bad();st.miss++;fb.className='tfb no';fb.textContent='Chưa đúng, thử lại nhé!';$('#tx-in').select()}}
+ /* 3. Bong bóng từ */
+ const WORDS=['mẹ','bố','cá','bà','nhà','đi','học','sách','vở','bút','mèo','gà','hoa','cây','trường','vườn','sữa','bánh','đường','thước','chuột','màn hình','bàn phím','máy tính','con cá','Việt Nam','học giỏi','thầy cô'];
+ function bubbles(){stop();st={k:'tu',bub:[],score:0,lives:3,spawn:0,last:performance.now(),lvl:1,done:0};frame(`<div class="sea" id="sea"></div><div class="tbig" style="margin-top:12px;padding:14px"><input id="tx-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ Telex rồi nhấn Enter" aria-label="Gõ từ"><div class="tfb" id="tx-fb"></div></div>`,'');
+  setTimeout(()=>$('#tx-in')?.focus(),30);raf=requestAnimationFrame(bLoop)}
+ function bLoop(ts){const sea=$('#sea');if(!sea||st.k!=='tu')return;const dt=Math.min(.05,(ts-st.last)/1000);st.last=ts;st.spawn-=dt;
+  if(st.spawn<=0&&st.bub.filter(b=>!b.hit).length<4){const w=WORDS[Math.floor(Math.random()*WORDS.length)];const b={w,x:12+Math.random()*76,y:0,v:22+st.lvl*6,el:document.createElement('div')};b.el.className='bubble';b.el.textContent=w;sea.append(b.el);st.bub.push(b);st.spawn=Math.max(1.6,3.6-st.lvl*.3)}
+  const H=sea.clientHeight;st.bub.forEach(b=>{if(b.hit)return;b.y+=b.v*dt;b.el.style.left=b.x+'%';b.el.style.bottom=(b.y-60)+'px';if(b.y>H+10){b.gone=1;b.el.remove();st.lives--;Game.sfx.bad()}});
+  st.bub=st.bub.filter(b=>!b.gone&&!(b.hit&&b.t<ts-500));
+  const info=el.querySelector('.bar2 .pill')||(()=>{const p=document.createElement('span');p.className='pill';el.querySelector('.bar2').append(p);return p})();info.textContent=`Mạng ${'♥'.repeat(Math.max(0,st.lives))} · ${st.score} điểm · Cấp ${st.lvl}`;
+  if(st.lives<=0){Game.sfx.win();try{if(st.score>(Number(localStorage.getItem('ict-game-telex'))||0))localStorage.setItem('ict-game-telex',st.score)}catch(e){}
+   let b=0;try{b=Number(localStorage.getItem('ict-game-telex'))||0}catch(e){}
+   return frame(`<div class="tbig"><h2>Bé được ${st.score} điểm!</h2><p>Gõ đúng ${st.done} từ. Kỷ lục trên máy này: <b>${b}</b>.</p><button class="btn" type="button" data-tsub="tu">Chơi lại</button><button class="btn o" type="button" data-tsub="bang">Xem lại bảng Telex</button></div>`)}
+  raf=requestAnimationFrame(bLoop)}
+ function checkWord(v){const fb=$('#tx-fb'),b=st.bub.filter(x=>!x.hit).sort((a,c)=>c.y-a.y).find(x=>okPhrase(v,x.w));
+  if(b){b.hit=1;b.t=performance.now();b.el.classList.add('hit');st.score+=10*b.w.split(' ').length;st.done++;if(st.done%5===0)st.lvl++;Game.sfx.coin();fb.className='tfb ok';fb.textContent='Bụp! Chính xác';$('#tx-in').value=''}
+  else{Game.sfx.bad();fb.className='tfb no';const near=st.bub.filter(x=>!x.hit).sort((a,c)=>c.y-a.y)[0];fb.textContent=near?`Chưa đúng. Gợi ý: ${near.w} → ${hint(near.w)}`:'Chưa đúng';$('#tx-in').select()}}
+ function show(){stop();if(sub==='nho')memory(0);else if(sub==='chu')chars();else if(sub==='tu')bubbles();else frame(`<p style="color:#fff;font-weight:600;margin:12px 0 0">Bảng gõ Telex: gõ chữ cái trước, dấu thanh gõ ở cuối từ. Ví dụ: <b>truwowngf</b> → trường, <b>Vieetj Nam</b> → Việt Nam.</p>${table()}<div style="text-align:center;margin-top:14px"><button class="btn y" type="button" data-tsub="nho">Bắt đầu ghi nhớ</button></div>`)}
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tsub){sub=d.tsub;show()}else if(d.fc!==undefined)flip(Number(d.fc));else if(d.tmem!==undefined)memory(Number(d.tmem));else if(d.thint){st.miss+=2;$('#tx-fb').className='tfb';$('#tx-fb').textContent='Gõ: '+hint(st.list[st.i])}});
+ el.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.id!=='tx-in')return;e.preventDefault();const v=e.target.value.trim();if(!v)return;st.k==='chu'?checkChar(v):checkWord(v)});
+ return{show,hide:stop,okWord,okPhrase}})();
+window.TelexRef=Telex;
 
 /* ---------- Khung chung ---------- */
 const VIEWS=['bang-vang','hanh-trinh','tro-choi','dang-ky','hoc-phi','theo-doi','khoa-hoc','quan-tri'];
