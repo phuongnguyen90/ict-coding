@@ -43,7 +43,8 @@
     ['office', 500, 'Đạo diễn PowerPoint', 'Móc khóa'], ['office', 800, 'Họa sĩ Canva', 'Bình nước'], ['office', 1200, 'Trợ lý AI thông thái', 'Tai nghe'],
     ['office', 1800, 'Chuyên gia văn phòng', 'Balo nhỏ'], ['office', 2500, 'Huyền thoại Văn phòng', 'Cúp vinh danh'],
   ].map((m, i) => ({ id: (m[0] === 'code' ? 'c' : 'o') + ((i % 8) + 1), track: m[0], pts: m[1], name: m[2], gift: m[3] }));
-  const KINDS = ['st', 'co', 'rg', 'as', 'sb'];
+  const KINDS = ['st', 'co', 'rg', 'as', 'sb', 'up'];
+  const PART = 700000, MAXPARTS = 6, SKILLS = ['typing', 'codeorg', 'scratch', 'word', 'excel', 'ppt', 'canva', 'ai', 'python', 'safe'];
   const MAXSB = 950000;
   const ph = s => { let d = String(s || '').replace(/\D/g, ''); if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2); return d; };
   const plain = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
@@ -153,6 +154,37 @@
         await store.setBlob('sb:' + id, data); await store.put('sb', id, rec);
         return { sub: { ...rec, id } };
       }
+      case 'upart': case 'upload': case 'myups': {
+        const p = ph(b.phone); const st = await store.all('st'); const s = st[String(b.sid || '')];
+        if (!s || p.length < 9 || ph(s.phone) !== p) throw E(404, 'Không tìm thấy học sinh.');
+        if (action === 'myups') { const up = await store.all('up'); return { ups: vals(up).filter(x => x.sid === s.id) }; }
+        const tid = String(b.tid || ''); if (!/^[a-z0-9]{8,30}$/.test(tid)) throw E(400, 'Mã tải lên không hợp lệ.');
+        if (action === 'upart') {
+          const n = Number(b.part); const data = String(b.data || '');
+          if (!(n >= 0 && n < MAXPARTS) || !/^[A-Za-z0-9+/=]*$/.test(data) || data.length > PART) throw E(400, 'Phần tệp không hợp lệ.');
+          await store.setBlob('up:' + s.id + '_' + tid + ':' + n, data); return { ok: true };
+        }
+        const parts = Number(b.parts); if (!(parts >= 1 && parts <= MAXPARTS)) throw E(400, 'Tệp không hợp lệ.');
+        const id = (s.id + '_' + tid).slice(0, 90);
+        const up = await store.all('up');
+        const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+        const todayCount = vals(up).filter(x => x.sid === s.id && x.day === today && x.bonus).length;
+        const skill = SKILLS.includes(b.skill) ? b.skill : '';
+        const bonus = todayCount < 3 ? 5 : 0;
+        const rec = { sid: s.id, name: s.name, title: str(b.title, 120) || str(b.fname, 120), fname: str(b.fname, 120), mime: str(b.mime, 80), size: Number(b.size) || 0, skill, parts, at: Date.now(), day: today, status: 'cho', score: 0, note: '', bonus };
+        await store.put('up', id, rec);
+        if (bonus) {
+          s.points = (Number(s.points) || 0) + bonus; s.skills = s.skills || {}; if (skill) s.skills[skill] = (Number(s.skills[skill]) || 0) + bonus;
+          s.log = [{ t: Date.now(), d: bonus, s: skill, n: 'Nộp bài: ' + rec.title }, ...(Array.isArray(s.log) ? s.log : [])].slice(0, 40);
+          await store.put('st', s.id, s);
+        }
+        return { up: { ...rec, id }, bonus };
+      }
+      case 'ufile': {
+        const id = String(b.id || '').slice(0, 90); const u = (await store.all('up'))[id]; if (!u) throw E(404, 'Không tìm thấy tệp.');
+        if (!admin) { const s = (await store.all('st'))[u.sid]; if (!s || ph(s.phone) !== ph(b.phone)) throw E(403, 'Không có quyền tải tệp này.'); }
+        const n = Number(b.part) || 0; return { data: (await store.getBlob('up:' + id + ':' + n)) || '', parts: u.parts };
+      }
       case 'file': {
         const id = String(b.id || '').slice(0, 90);
         if (b.kind === 'starter') { const as = await store.all('as'); if (!as[id] || !as[id].starter) throw E(404, 'Không có bài mẫu.'); return { data: await store.getBlob('as:' + id) || '' }; }
@@ -168,11 +200,12 @@
     const role = admin.role || admin;
     const full = role === 'owner' || role === 'admin';
     const deny = () => { throw E(403, 'Tài khoản của bạn không có quyền thao tác này.'); };
-    const can = { st: ['owner', 'admin', 'gv'], rg: ['owner', 'admin', 'ke-toan'], co: ['owner', 'admin'], as: ['owner', 'admin', 'gv'], sb: ['owner', 'admin', 'gv'] };
+    const can = { st: ['owner', 'admin', 'gv'], rg: ['owner', 'admin', 'ke-toan'], co: ['owner', 'admin'], as: ['owner', 'admin', 'gv'], sb: ['owner', 'admin', 'gv'], up: ['owner', 'admin', 'gv'] };
     switch (action) {
       case 'all': {
         const [center, co, st, rg, as, sb] = await Promise.all([store.center(), store.all('co'), store.all('st'), store.all('rg'), store.all('as'), store.all('sb')]);
-        return { center: pubCenter(center), courses: vals(co), students: vals(st), regs: vals(rg), tasks: vals(as), subs: vals(sb) };
+        const up = await store.all('up');
+        return { center: pubCenter(center), courses: vals(co), students: vals(st), regs: vals(rg), tasks: vals(as), subs: vals(sb), ups: vals(up) };
       }
       case 'put': {
         if (!(can[b.kind] || []).includes(role)) deny();
@@ -182,8 +215,9 @@
         await store.put(b.kind, b.id, d); return { ok: true };
       }
       case 'del':
-        if (!(full || (role === 'ke-toan' && b.kind === 'rg') || (role === 'gv' && (b.kind === 'as' || b.kind === 'sb')))) deny();
+        if (!(full || (role === 'gv' && ['as', 'sb', 'up'].includes(b.kind)) || (role === 'ke-toan' && b.kind === 'rg'))) deny();
         if (b.kind === 'as') await store.delBlob('as:' + String(b.id)); if (b.kind === 'sb') await store.delBlob('sb:' + String(b.id));
+        if (b.kind === 'up') { const u = (await store.all('up'))[String(b.id)]; for (let i = 0; i < ((u && u.parts) || MAXPARTS); i++) await store.delBlob('up:' + String(b.id) + ':' + i); }
         if (!KINDS.includes(b.kind)) throw E(400, 'Dữ liệu không hợp lệ.');
         await store.del(b.kind, String(b.id)); return { ok: true };
       case 'starter': {
