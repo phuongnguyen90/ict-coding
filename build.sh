@@ -13,6 +13,8 @@ git -C "$TMP" fetch -q --depth 1 origin "$SHA"
 git -C "$TMP" checkout -q FETCH_HEAD
 cp "$TMP/index.html" "$TMP/gui.js" "$TMP/gui.js.LICENSE.txt" "$TMP/extension-worker.js" "$OUT/scratch/"
 cp -r "$TMP/chunks" "$TMP/static" "$OUT/scratch/"
+# scratch-storage nạp fetch-worker theo đường dẫn gốc /chunks/ nên cần thêm một bản ở gốc website
+cp -r "$TMP/chunks" "$OUT/chunks"
 curl -fsSL https://raw.githubusercontent.com/scratchfoundation/scratch-gui/develop/LICENSE -o "$OUT/scratch/LICENSE" || echo "Scratch GUI: BSD-3-Clause, https://github.com/scratchfoundation/scratch-gui" > "$OUT/scratch/LICENSE"
 rm -rf "$TMP"
 du -sh "$OUT"
