@@ -126,27 +126,35 @@
         await store.put('rg', r.id, r); return { reg: r };
       }
       case 'login':
-        if (!admin) throw E(401, 'Mật khẩu chưa đúng.');
-        return { ok: true };
+        if (!admin) throw E(401, 'Tên đăng nhập hoặc mật khẩu chưa đúng.');
+        return { ok: true, role: admin.role || admin, name: admin.name || '' };
     }
     if (!admin) throw E(401, 'Cần đăng nhập quản trị.');
+    const role = admin.role || admin;
+    const full = role === 'owner' || role === 'admin';
+    const deny = () => { throw E(403, 'Tài khoản của bạn không có quyền thao tác này.'); };
     switch (action) {
       case 'all': {
         const [center, co, st, rg] = await Promise.all([store.center(), store.all('co'), store.all('st'), store.all('rg')]);
         return { center: pubCenter(center), courses: vals(co), students: vals(st), regs: vals(rg) };
       }
       case 'put': {
+        const can = { st: ['owner', 'admin', 'gv'], rg: ['owner', 'admin', 'ke-toan'], co: ['owner', 'admin'] };
+        if (!(can[b.kind] || []).includes(role)) deny();
         if (!KINDS.includes(b.kind) || !/^[A-Za-z0-9_.:-]{1,80}$/.test(String(b.id || ''))) throw E(400, 'Dữ liệu không hợp lệ.');
         const d = b.data && typeof b.data === 'object' ? b.data : null; if (!d) throw E(400, 'Dữ liệu không hợp lệ.');
         if (JSON.stringify(d).length > 200000) throw E(413, 'Dữ liệu quá lớn (ảnh quá nặng?).');
         await store.put(b.kind, b.id, d); return { ok: true };
       }
       case 'del':
+        if (!(full || (role === 'ke-toan' && b.kind === 'rg'))) deny();
         if (!KINDS.includes(b.kind)) throw E(400, 'Dữ liệu không hợp lệ.');
         await store.del(b.kind, String(b.id)); return { ok: true };
       case 'center':
+        if (!full) deny();
         await store.setCenter(pubCenter(b.data)); return { ok: true };
       case 'seed': {
+        if (!full) deny();
         const co = await store.all('co');
         for (const c of COURSES) if (!co[c.id]) await store.put('co', c.id, c);
         if (b.samples) { const st = await store.all('st'); for (const s of SAMPLES) if (!st[s.id]) await store.put('st', s.id, { ...s, at: Date.now() }); }

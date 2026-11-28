@@ -33,6 +33,7 @@ const store = {
   async setCenter(v) { await cmd('SET', K('center'), JSON.stringify(v)); },
 };
 
+function hashPw(salt, pw) { return crypto.scryptSync(String(pw), String(salt), 32).toString('hex'); }
 function same(a, b) {
   const x = crypto.createHash('sha256').update(String(a)).digest();
   const y = crypto.createHash('sha256').update(String(b)).digest();
@@ -46,10 +47,29 @@ module.exports = async (req, res) => {
   let body = req.body || {};
   if (typeof body === 'string') { try { body = JSON.parse(body || '{}'); } catch (e) { body = {}; } }
   const pw = process.env.ADMIN_PASSWORD || '';
-  const key = req.headers['x-admin-key'] || '';
-  const admin = !!pw && !!key && same(key, pw);
+  const key = String(req.headers['x-admin-key'] || '');
+  const user = String(req.headers['x-admin-user'] || '').trim().toLowerCase();
   try {
-    const out = await Core.handle(store, String(body.action || ''), body, admin);
+    let admin = false;
+    if (key && !user && pw && same(key, pw)) admin = { role: 'owner', name: 'Chủ trung tâm' };
+    else if (key && user) {
+      const ad = (await store.all('ad'))[user];
+      if (ad && ad.active !== false && same(hashPw(ad.salt, key), ad.hash)) admin = { role: ad.role, name: ad.name };
+    }
+    const action = String(body.action || '');
+    if (action === 'admins' || action === 'adminPut' || action === 'adminDel') {
+      if (!admin || admin.role !== 'owner') { res.status(403).json({ error: 'Chỉ chủ trung tâm được quản lý tài khoản.' }); return; }
+      if (action === 'admins') { const ad = await store.all('ad'); res.status(200).json({ admins: Object.values(ad).map(a => ({ user: a.id, name: a.name, role: a.role, active: a.active !== false })) }); return; }
+      const u = String(body.user || '').trim().toLowerCase();
+      if (!/^[a-z0-9._-]{3,30}$/.test(u)) { res.status(400).json({ error: 'Tên đăng nhập 3–30 ký tự: chữ thường không dấu, số, dấu chấm, gạch.' }); return; }
+      if (action === 'adminDel') { await store.del('ad', u); res.status(200).json({ ok: true }); return; }
+      const all = await store.all('ad'); const cur = all[u] || {};
+      const rec = { name: String(body.name || '').slice(0, 60).trim() || u, role: ['admin', 'gv', 'ke-toan'].includes(body.role) ? body.role : 'gv', active: body.active !== false, salt: cur.salt, hash: cur.hash };
+      if (body.password) { if (String(body.password).length < 6) { res.status(400).json({ error: 'Mật khẩu tối thiểu 6 ký tự.' }); return; } rec.salt = crypto.randomBytes(16).toString('hex'); rec.hash = hashPw(rec.salt, String(body.password)); }
+      if (!rec.hash) { res.status(400).json({ error: 'Cần đặt mật khẩu cho tài khoản mới.' }); return; }
+      await store.put('ad', u, rec); res.status(200).json({ ok: true }); return;
+    }
+    const out = await Core.handle(store, action, body, admin);
     res.status(200).json(out);
   } catch (e) {
     if (!e.status) console.error(e);

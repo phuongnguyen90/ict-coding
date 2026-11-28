@@ -240,17 +240,18 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
 </div></section>
 
 <section class="view band" id="v-quan-tri"><div class="wrap">
- <div class="flex" style="justify-content:space-between"><h1>Quản trị trung tâm</h1><button class="btn o s" id="a-out" type="button" hidden>Đăng xuất</button></div>
+ <div class="flex" style="justify-content:space-between"><h1>Quản trị trung tâm</h1><span class="flex"><span class="small muted" id="a-who"></span><button class="btn o s" id="a-out" type="button" hidden>Đăng xuất</button></span></div>
  <form id="alogin" class="login card" style="margin-top:18px" autocomplete="off">
-  <label for="apw" style="margin-top:0">Mật khẩu quản trị</label><input id="apw" type="password" autocomplete="current-password">
+  <label for="auser" style="margin-top:0">Tên đăng nhập</label><input id="auser" autocomplete="username" placeholder="Để trống nếu là chủ trung tâm">
+  <label for="apw">Mật khẩu</label><input id="apw" type="password" autocomplete="current-password">
   <button class="btn" type="submit" style="margin-top:12px;width:100%">Đăng nhập</button>
-  <p class="small muted" style="margin:10px 0 0" id="alogin-note">Mật khẩu là biến ADMIN_PASSWORD đã đặt trên Vercel.</p>
+  <p class="small muted" style="margin:10px 0 0" id="alogin-note">Chủ trung tâm để trống tên đăng nhập và dùng mật khẩu ADMIN_PASSWORD. Giáo viên, kế toán dùng tài khoản do chủ trung tâm cấp.</p>
  </form>
  <div id="adm" hidden>
   <div class="stats" id="astats"></div>
-  <div class="sec" id="aseed" hidden><div class="note">Cơ sở dữ liệu đang trống. <button class="btn s" id="a-seed" type="button">Tạo 11 khóa học mẫu</button> <button class="btn s m" id="a-seed2" type="button">Tạo khóa học + học sinh mẫu</button></div></div>
-  <div class="sec"><h2>Đơn đăng ký</h2><div class="flex" style="margin-bottom:10px;align-items:center"><div class="chips" id="afl"></div><input id="ar-q" type="search" placeholder="Tìm mã, tên, SĐT…" style="max-width:260px" aria-label="Tìm đơn"></div><div class="scroll" id="aregs"></div></div>
-  <div class="sec card"><h2>Cộng điểm & điểm danh</h2>
+  <div class="sec" id="aseed" data-need="full" hidden><div class="note">Cơ sở dữ liệu đang trống. <button class="btn s" id="a-seed" type="button">Tạo 11 khóa học mẫu</button> <button class="btn s m" id="a-seed2" type="button">Tạo khóa học + học sinh mẫu</button></div></div>
+  <div class="sec" data-need="rg"><div class="flex" style="justify-content:space-between;margin-bottom:8px"><h2>Đơn đăng ký</h2><button class="btn s" id="a-addrg" type="button">Tạo đơn</button></div><div class="flex" style="margin-bottom:10px;align-items:center"><div class="chips" id="afl"></div><input id="ar-q" type="search" placeholder="Tìm mã, tên, SĐT…" style="max-width:260px" aria-label="Tìm đơn"></div><div class="scroll" id="aregs"></div></div>
+  <div class="sec card" data-need="st"><h2>Cộng điểm & điểm danh</h2>
    <div class="row">
     <div><label for="aw-st">Học sinh</label><select id="aw-st"></select></div>
     <div><label for="aw-sk">Kỹ năng</label><select id="aw-sk"></select></div>
@@ -264,17 +265,19 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
    </div>
    <div id="aw-learn" style="margin-top:14px"></div>
   </div>
-  <div class="sec"><h2>Chốt học phí sau 3 buổi</h2><p class="small muted" style="margin:0 0 10px">Các đơn đã đóng tiền và đã xếp lớp, chưa xuất hóa đơn.</p><div class="scroll" id="abill"></div></div>
-  <div class="sec"><h2>Quà chờ trao</h2><div id="agifts"></div></div>
-  <div class="sec card"><h2>Các chặng hành trình & quà</h2><p class="small muted" style="margin:4px 0 0">Điểm cần đạt, tên huy chương và quà của từng chặng. Danh sách quà đang là gợi ý, cô sửa theo quà thực tế.</p><div id="msedit" class="scroll"></div>
+  <div class="sec" data-need="rg"><h2>Chốt học phí sau 3 buổi</h2><p class="small muted" style="margin:0 0 10px">Các đơn đã đóng tiền và đã xếp lớp, chưa xuất hóa đơn.</p><div class="scroll" id="abill"></div></div>
+  <div class="sec" data-need="st"><h2>Quà chờ trao</h2><div id="agifts"></div></div>
+  <div class="sec card" data-need="full"><h2>Các chặng hành trình & quà</h2><p class="small muted" style="margin:4px 0 0">Điểm cần đạt, tên huy chương và quà của từng chặng. Danh sách quà đang là gợi ý, cô sửa theo quà thực tế.</p><div id="msedit" class="scroll"></div>
    <div class="flex" style="margin-top:12px"><button class="btn s o" id="ms-add" type="button">Thêm chặng</button><button class="btn s" id="ms-save" type="button">Lưu các chặng</button></div></div>
   <div class="sec"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2>Học sinh</h2><button class="btn s" id="a-addst" type="button">Thêm học sinh</button></div>
   <div class="row" style="margin-bottom:10px"><div><input id="as-q" type="search" placeholder="Tìm tên, biệt danh, SĐT, phụ huynh, trường…" aria-label="Tìm học sinh"></div>
    <div style="flex:0 1 220px"><select id="as-c" aria-label="Lọc theo khóa"></select></div><div style="flex:0 1 200px"><select id="as-sh" aria-label="Lọc theo ca"></select></div>
    <div style="flex:0 1 170px"><select id="as-o" aria-label="Sắp xếp"><option value="pts">Điểm cao trước</option><option value="name">Tên A–Z</option><option value="new">Mới thêm</option><option value="prog">Tiến độ cao trước</option></select></div></div>
   <div class="small muted" id="as-count" style="margin-bottom:6px"></div><div class="scroll" id="astu"></div></div>
-  <div class="sec"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2>Khóa học</h2><button class="btn s" id="a-addco" type="button">Thêm khóa</button></div><div class="scroll" id="acou"></div></div>
-  <div class="sec card"><h2>Thông tin trung tâm & tài khoản nhận học phí</h2>
+  <div class="sec" data-need="full"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2>Khóa học</h2><button class="btn s" id="a-addco" type="button">Thêm khóa</button></div><div class="scroll" id="acou"></div></div>
+  <div class="sec card" data-need="owner"><div class="flex" style="justify-content:space-between"><h2>Tài khoản quản trị</h2><button class="btn s" id="a-addad" type="button">Thêm tài khoản</button></div>
+   <p class="small muted" style="margin:4px 0 10px">Quản trị: toàn quyền trừ quản lý tài khoản. Giáo viên: chấm điểm, đánh giá buổi học, sửa hồ sơ học sinh, trao quà. Kế toán: đơn đăng ký, học phí, hóa đơn, hoàn tiền.</p><div class="scroll" id="aadmins"></div></div>
+  <div class="sec card" data-need="full"><h2>Thông tin trung tâm & tài khoản nhận học phí</h2>
    <div class="row"><div><label for="s-name">Tên trung tâm</label><input id="s-name"></div><div><label for="s-hot">Hotline</label><input id="s-hot" inputmode="tel"></div></div>
    <label for="s-addr">Địa chỉ</label><input id="s-addr">
    <div class="row"><div><label for="s-bank">Ngân hàng</label><select id="s-bank"></select></div><div><label for="s-acc">Số tài khoản</label><input id="s-acc" inputmode="numeric"></div></div>
@@ -297,7 +300,9 @@ const PRE=[[5,'Chuyên cần'],[10,'Hoàn thành bài'],[20,'Sản phẩm sáng 
 const BANKS=[['970436','Vietcombank'],['970415','VietinBank'],['970418','BIDV'],['970405','Agribank'],['970407','Techcombank'],['970422','MB Bank'],['970416','ACB'],['970432','VPBank'],['970423','TPBank'],['970403','Sacombank'],['970441','VIB'],['970443','SHB'],['970448','OCB'],['970426','MSB'],['970437','HDBank'],['970431','Eximbank'],['970454','BVBank'],['970400','Saigonbank']];
 const {ph,plain,norm,uid,img}=Core;
 
-let S={center:{},students:[],courses:[],regs:[]},MODE='server',PW='',admin=false;
+let S={center:{},students:[],courses:[],regs:[]},MODE='server',PW='',PU='',ROLE='',ANAME='',admin=false;
+const ROLES={owner:'Chủ trung tâm',admin:'Quản trị',gv:'Giáo viên','ke-toan':'Kế toán'};
+const can=k=>({st:['owner','admin','gv'],rg:['owner','admin','ke-toan'],co:['owner','admin'],full:['owner','admin'],owner:['owner']}[k]||[]).includes(ROLE);
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vnd=n=>(Number(n)||0).toLocaleString('vi-VN')+' đ';
@@ -356,8 +361,8 @@ const local={async all(k){const o={};for(const[id,v]of Object.entries(LD[k]||{})
  async center(){return clone(LD.center||{})},async setCenter(v){LD.center=clone(v);saveLocal()}};
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(LD))}catch(e){}}
 async function api(action,body={}){
- if(MODE==='demo')return Core.handle(local,action,body,admin||(action==='login'&&!!body.pw));
- let r;try{r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json',...(PW?{'x-admin-key':PW}:{})},body:JSON.stringify({...body,action})})}catch(e){const er=new Error('Không kết nối được máy chủ.');er.net=1;throw er}
+ if(MODE==='demo'){if(['admins','adminPut','adminDel'].includes(action))return action==='admins'?{admins:[]}:{ok:true};return Core.handle(local,action,body,admin||(action==='login'&&!!body.pw)?{role:'owner',name:'Chủ trung tâm'}:false)}
+ let r;try{r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json',...(PW?{'x-admin-key':PW}:{}),...(PU?{'x-admin-user':PU}:{})},body:JSON.stringify({...body,action})})}catch(e){const er=new Error('Không kết nối được máy chủ.');er.net=1;throw er}
  const ct=r.headers.get('content-type')||'';if(!ct.includes('json')){const er=new Error('Máy chủ không phản hồi đúng.');er.net=1;throw er}
  const j=await r.json();if(!r.ok){const er=new Error(j.error||'Có lỗi xảy ra.');er.status=r.status;throw er}return j}
 function fixSt(s){s.name=String(s.name||'');s.skills=s.skills&&typeof s.skills==='object'?s.skills:{};s.done=arr(s.done);s.learning=arr(s.learning);s.log=arr(s.log);s.points=Number(s.points)||0;s.rewards=s.rewards&&typeof s.rewards==='object'?s.rewards:{};s.prog=s.prog&&typeof s.prog==='object'?s.prog:{};return s}
@@ -443,6 +448,46 @@ function moveModal(sid,cid,mode){const s0=S.students.find(x=>x.id===sid),l=s0.le
   else{const x=n.learning.find(y=>y.c===cid);x.shift=sh;msg=`Chuyển ca ${cname(cid)}: ${sh?shiftName(cid,sh):'chưa chọn ca'}`}
   n.log=[{t:Date.now(),d:0,s:'',n:msg+(note?' – '+note:'')},...n.log].slice(0,40);
   if(await act(()=>put('st',n.id,n),mode==='lop'?'Đã chuyển lớp cho '+n.name:'Đã chuyển ca cho '+n.name))close()}}
+
+
+/* ---------- Sửa / tạo đơn, tài khoản quản trị ---------- */
+function editReg(id){const r0=id?S.regs.find(x=>x.id===id):fixRg({code:'',phone:'',parent:'',sid:null,student:{name:'',by:'',school:''},courses:[],amount:0,paid:false,seated:false,cancel:false,at:Date.now(),note:''});const r=clone(r0);
+ const opts=S.students.slice().sort((a,b)=>a.name.localeCompare(b.name,'vi')).map(s=>`<option value="${esc(s.id)}" ${r.sid===s.id?'selected':''}>${esc(s.name)}${s.phone?' – '+esc(s.phone):''}</option>`).join('');
+ const open=S.courses.filter(c=>!c.archived||r.courses.includes(c.id));
+ modal(`<h2>${id?'Sửa đơn '+esc(r.code):'Tạo đơn đăng ký'}</h2>
+ <label for="g-sid">Học sinh</label><select id="g-sid"><option value="">Học sinh mới (nhập bên dưới)</option>${opts}</select>
+ <div class="row" id="g-new"><div><label for="g-name">Họ tên học sinh</label><input id="g-name" value="${esc(r.student.name)}"></div><div style="flex:0 1 130px"><label for="g-by">Năm sinh</label><input id="g-by" type="number" value="${esc(r.student.by||'')}"></div></div>
+ <div class="row"><div><label for="g-parent">Phụ huynh</label><input id="g-parent" value="${esc(r.parent)}"></div><div><label for="g-phone">SĐT phụ huynh</label><input id="g-phone" inputmode="tel" value="${esc(r.phone)}"></div></div>
+ <label>Khóa học và ca</label>${open.map(c=>`<div class="flex" style="margin:6px 0;flex-wrap:nowrap"><button type="button" class="chip ${r.courses.includes(c.id)?'on':''}" data-gc="${esc(c.id)}">${esc(c.name)}</button>${shiftsOf(c).length?`<select data-gsh="${esc(c.id)}" style="max-width:240px"><option value="">Chưa chọn ca</option>${shiftsOf(c).map(x=>`<option value="${esc(x.id)}" ${r.shifts?.[c.id]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}</div>`).join('')}
+ <div class="row"><div><label for="g-amt">Số tiền (đ)</label><input id="g-amt" type="number" step="50000" value="${esc(r.amount)}"></div><div><label for="g-pay">Thanh toán</label><select id="g-pay"><option value="">Chưa thanh toán</option><option value="ck" ${r.paid&&r.method!=='tm'?'selected':''}>Đã nhận – chuyển khoản</option><option value="tm" ${r.paid&&r.method==='tm'?'selected':''}>Đã nhận – tiền mặt</option></select></div></div>
+ <label for="g-note">Ghi chú nội bộ</label><input id="g-note" value="${esc(r.note||'')}" placeholder="VD: Giảm 10% anh em ruột">
+ <div class="flex" style="margin-top:16px;justify-content:space-between"><span class="flex"><button class="btn" id="g-save" type="button">Lưu đơn</button><button class="btn o" id="g-x" type="button">Đóng</button></span>${id?'<button class="btn p" id="g-del" type="button">Xóa đơn</button>':''}</div>`);
+ const sumFee=()=>{const cs=[...document.querySelectorAll('[data-gc].on')].map(b=>b.dataset.gc);$('#g-amt').value=cs.reduce((a,c)=>a+(Number(course(c)?.fee)||0),0)};
+ const syncNew=()=>{const s=S.students.find(x=>x.id===$('#g-sid').value);$('#g-new').hidden=!!s;if(s){$('#g-parent').value=$('#g-parent').value||s.parent||'';$('#g-phone').value=$('#g-phone').value||s.phone||''}};
+ $('#g-sid').onchange=syncNew;syncNew();
+ document.querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');sumFee()});
+ $('#g-x').onclick=close;
+ $('#g-save').onclick=async()=>{const s=S.students.find(x=>x.id===$('#g-sid').value);const cs=[...document.querySelectorAll('[data-gc].on')].map(b=>b.dataset.gc);
+  if(!cs.length){toast('Chọn ít nhất một khóa.');return}const name=s?s.name:$('#g-name').value.trim();if(!name){toast('Nhập tên học sinh.');return}
+  const pay=$('#g-pay').value;const n={...r,sid:s?.id||null,student:s?{name:s.name,by:s.by||'',school:s.school||''}:{...r.student,name,by:Number($('#g-by').value)||''},parent:$('#g-parent').value.trim(),phone:ph($('#g-phone').value),
+   courses:cs,shifts:Object.fromEntries(cs.map(c=>[c,document.querySelector(`[data-gsh="${c}"]`)?.value||'']).filter(x=>x[1])),amount:Number($('#g-amt').value)||0,note:$('#g-note').value.trim(),
+   paid:!!pay,method:pay||'',paidAt:pay?(r.paidAt||Date.now()):null,code:r.code||('ICT'+Math.random().toString(36).slice(2,7).toUpperCase())};
+  if(await act(()=>put('rg',id||uid(),n),id?'Đã lưu đơn '+n.code:'Đã tạo đơn '+n.code))close()};
+ if(id)$('#g-del').onclick=async()=>{const b=$('#g-del');if(b.dataset.ok){if(await act(()=>del('rg',id),'Đã xóa đơn'))close()}else{b.dataset.ok=1;b.textContent='Bấm lần nữa để xóa vĩnh viễn'}}}
+let ADMINS=[];
+async function loadAdmins(){try{ADMINS=(await api('admins')).admins||[]}catch(e){ADMINS=[]}renderAdmins()}
+function renderAdmins(){const el=$('#aadmins');if(!el)return;el.innerHTML=ADMINS.length?`<table class="stack"><thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead><tbody>${ADMINS.map(a=>`<tr><td><b>${esc(a.user)}</b></td><td>${esc(a.name)}</td><td>${esc(ROLES[a.role]||a.role)}</td><td>${a.active?'<span class="tag g">Đang dùng</span>':'<span class="tag b">Đã khóa</span>'}</td><td><button class="btn s o" data-adedit="${esc(a.user)}" type="button">Sửa</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có tài khoản nào ngoài chủ trung tâm.</div>'}
+function editAdmin(user){const a=ADMINS.find(x=>x.user===user)||{user:'',name:'',role:'gv',active:true};
+ modal(`<h2>${user?'Sửa tài khoản':'Thêm tài khoản quản trị'}</h2>
+ <label for="d-user">Tên đăng nhập</label><input id="d-user" value="${esc(a.user)}" ${user?'disabled':''} placeholder="VD: co.lan" autocomplete="off">
+ <label for="d-name">Họ tên</label><input id="d-name" value="${esc(a.name)}">
+ <label for="d-role">Vai trò</label><select id="d-role">${['gv','ke-toan','admin'].map(r=>`<option value="${r}" ${a.role===r?'selected':''}>${ROLES[r]}</option>`).join('')}</select>
+ <label for="d-pw">${user?'Mật khẩu mới (để trống nếu giữ nguyên)':'Mật khẩu (tối thiểu 6 ký tự)'}</label><input id="d-pw" type="password" autocomplete="new-password">
+ <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="d-act" style="width:auto;min-height:0" ${a.active?'checked':''}> Cho phép đăng nhập</label>
+ <div class="flex" style="margin-top:16px;justify-content:space-between"><span class="flex"><button class="btn" id="d-save" type="button">Lưu</button><button class="btn o" id="d-x" type="button">Đóng</button></span>${user?'<button class="btn p" id="d-del" type="button">Xóa tài khoản</button>':''}</div>`);
+ $('#d-x').onclick=close;
+ $('#d-save').onclick=async()=>{try{await api('adminPut',{user:user||$('#d-user').value.trim().toLowerCase(),name:$('#d-name').value.trim(),role:$('#d-role').value,password:$('#d-pw').value,active:$('#d-act').checked});close();toast('Đã lưu tài khoản');loadAdmins()}catch(e){toast(e.message)}};
+ if(user)$('#d-del').onclick=async()=>{const b=$('#d-del');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Bấm lần nữa để xóa';return}try{await api('adminDel',{user});close();toast('Đã xóa tài khoản');loadAdmins()}catch(e){toast(e.message)}}}
 
 /* ---------- Hành trình & huy chương ---------- */
 const CANDY=[['#ff9fbf','#ff6f9c'],['#8fe3c8','#3fbf98'],['#ffd86b','#f2b400'],['#c3b2ff','#9a80f5'],['#ffbe93','#ff8c4a'],['#9fd8ff','#4fb2f0']];
@@ -612,13 +657,15 @@ function renderCourses(){const open=S.courses.filter(c=>!c.archived);$('#clist')
 /* ---------- Quản trị ---------- */
 let AF='cho',centerShown='';
 function renderAdmin(){$('#alogin').hidden=admin;$('#adm').hidden=!admin;$('#a-out').hidden=!admin;if(!admin)return;
- $('#aseed').hidden=S.courses.length>0;
+ document.querySelectorAll('#adm [data-need]').forEach(x=>x.hidden=!can(x.dataset.need));$('#a-who').textContent=[ANAME,ROLES[ROLE]||ROLE].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' · ');$('#a-addst').hidden=!can('st');
+ if(can('owner')&&!renderAdmin.ad){renderAdmin.ad=1;loadAdmins()}
+ $('#aseed').hidden=S.courses.length>0||!can('full');
  const rg=S.regs,paid=rg.filter(r=>r.paid&&!r.cancel).reduce((a,r)=>a+(r.amount||0),0);
  $('#astats').innerHTML=[[rg.filter(r=>!r.paid&&!r.cancel).length,'đơn chờ đóng tiền'],[rg.filter(r=>r.paid&&!r.seated&&!r.cancel).length,'đã đóng, chờ xếp lớp'],[S.students.length,'học sinh'],[vnd(paid),'học phí đã nhận']].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
  const F={cho:['Cần xử lý',r=>!r.cancel&&(!r.seated||!r.paid)],xong:['Đã xếp lớp',r=>r.seated&&!r.cancel],huy:['Đã hủy',r=>r.cancel],all:['Tất cả',()=>1]};
  $('#afl').innerHTML=Object.entries(F).map(([k,v])=>`<button class="chip ${AF===k?'on':''}" data-af="${k}">${v[0]} (${rg.filter(v[1]).length})</button>`).join('');
  const rq=norm($('#ar-q').value);const list=rg.filter(F[AF][1]).filter(r=>!rq||norm([r.code,r.student.name,r.phone,r.parent].join(' ')).includes(rq)).sort((a,b)=>b.at-a.at);
- $('#aregs').innerHTML=list.length?`<table class="stack"><thead><tr><th>Mã</th><th>Học sinh</th><th>Phụ huynh</th><th>Khóa</th><th class="r">Số tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td><b>${esc(r.code)}</b><br><span class="small muted">${new Date(r.at).toLocaleDateString('vi-VN')}</span></td><td>${esc(r.student.name)}${r.sid?'':' <span class="tag">Mới</span>'}</td><td>${esc(r.parent)}<br><span class="small muted">${esc(r.phone)}</span></td><td>${r.courses.map(c=>esc(cname(c))+(r.shifts[c]?` <span class="small muted">(${esc(shiftName(c,r.shifts[c]))})</span>`:'')).join(', ')}</td><td class="r">${vnd(r.amount)}</td><td>${statusTag(r)}</td><td><div class="flex">${!r.cancel&&!r.paid?`<button class="btn s" data-paid="${esc(r.id)}">Đã nhận tiền</button>`:''}${!r.cancel&&!r.seated?`<button class="btn s m" data-seat="${esc(r.id)}">Xếp lớp</button>`:''}${!r.cancel&&!r.seated?`<button class="btn s o" data-cancel="${esc(r.id)}">Hủy</button>`:''}${r.cancel?`<button class="btn s o" data-rdel="${esc(r.id)}">Xóa</button>`:''}</div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Không có đơn nào.</div>';
+ $('#aregs').innerHTML=list.length?`<table class="stack"><thead><tr><th>Mã</th><th>Học sinh</th><th>Phụ huynh</th><th>Khóa</th><th class="r">Số tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td><b>${esc(r.code)}</b><br><span class="small muted">${new Date(r.at).toLocaleDateString('vi-VN')}</span></td><td>${esc(r.student.name)}${r.sid?'':' <span class="tag">Mới</span>'}</td><td>${esc(r.parent)}<br><span class="small muted">${esc(r.phone)}</span></td><td>${r.courses.map(c=>esc(cname(c))+(r.shifts[c]?` <span class="small muted">(${esc(shiftName(c,r.shifts[c]))})</span>`:'')).join(', ')}</td><td class="r">${vnd(r.amount)}</td><td>${statusTag(r)}</td><td><div class="flex">${!r.cancel&&!r.paid?`<button class="btn s" data-paid="${esc(r.id)}">Đã nhận tiền</button>`:''}${!r.cancel&&!r.seated?`<button class="btn s m" data-seat="${esc(r.id)}">Xếp lớp</button>`:''}${!r.cancel&&!r.seated?`<button class="btn s o" data-cancel="${esc(r.id)}">Hủy</button>`:''}${r.cancel?`<button class="btn s o" data-rdel="${esc(r.id)}">Xóa</button>`:''}<button class="btn s o" data-redit="${esc(r.id)}">Sửa</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Không có đơn nào.</div>';
  const sel=$('#aw-st'),cur=sel.value;sel.innerHTML=[...S.students].sort((a,b)=>a.name.localeCompare(b.name,'vi')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}${s.nick?' ('+esc(s.nick)+')':''} — ${fmt(s.points)} điểm</option>`).join('');if(cur&&S.students.some(s=>s.id===cur))sel.value=cur;
  renderLearn();renderGifts();renderBill();if(!document.activeElement?.closest('#msedit')){MSD=null;renderMsEdit()}
  renderStuTable();
@@ -644,7 +691,7 @@ function renderStuTable(){const cs=$('#as-c'),hs=$('#as-sh'),cv=cs.value,hv=hs.v
  $('#as-count').textContent=`${L.length} / ${S.students.length} học sinh`;
  $('#astu').innerHTML=L.length?`<table class="stack"><thead><tr><th>Học sinh</th><th>Phụ huynh</th><th class="r">Điểm</th><th>Đang học</th><th></th></tr></thead><tbody>${L.map(s=>`<tr><td><div class="flex clickable" style="flex-wrap:nowrap" data-opena="${esc(s.id)}">${av(s,'',40)}<span><b>${esc(s.name)}</b>${s.nick?` <span class="tag">${esc(s.nick)}</span>`:''}${s.sample?' <span class="tag b">mẫu</span>':''}<br><span class="small muted">${s.by?'SN '+esc(s.by):''} ${esc(s.school||'')}</span></span></div></td><td>${esc(s.parent)}<br><span class="small muted">${esc(s.phone)}</span></td><td class="r"><b>${fmt(s.points)}</b></td>
  <td>${s.learning.length?s.learning.map(l=>`<div style="margin:2px 0"><b>${esc(cname(l.c))}</b> <span class="small muted">${l.shift?esc(shiftName(l.c,l.shift)):'chưa chọn ca'} · ${Object.keys(s.prog[l.c]||{}).length}/${lessonsOf(course(l.c)).length||l.total} buổi</span><div class="flex" style="gap:6px;margin-top:4px"><button class="btn s m" data-mv="lop" data-sid="${esc(s.id)}" data-cid="${esc(l.c)}" type="button">Chuyển lớp</button><button class="btn s o" data-mv="ca" data-sid="${esc(s.id)}" data-cid="${esc(l.c)}" type="button">Chuyển ca</button></div></div>`).join(''):'<span class="muted">—</span>'}</td>
- <td><button class="btn s o" data-est="${esc(s.id)}">Sửa</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Không có học sinh phù hợp.</div>'}
+ <td>${can('st')?`<button class="btn s o" data-est="${esc(s.id)}">Sửa</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Không có học sinh phù hợp.</div>'}
 function renderLearn(){const s=S.students.find(x=>x.id===$('#aw-st').value);const el=$('#aw-learn');
  if(!s||!s.learning.length){el.innerHTML=s?'<p class="small muted">Học sinh này chưa có khóa đang học.</p>':'';return}
  el.innerHTML=`<label>Khóa đang học của ${esc(s.name)}</label>`+s.learning.map((l,i)=>`<div class="flex" style="justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)"><span><b>${esc(cname(l.c))}</b> <span class="small muted">${esc(l.att)}/${esc(l.total)} buổi</span></span><span class="flex"><button class="btn s m" data-eval="${esc(l.c)}">Đánh giá buổi học</button><button class="btn s y" data-fin="${i}">Hoàn thành khóa +50</button></span></div>`).join('')}
@@ -665,16 +712,18 @@ const close=()=>$('#mask').classList.remove('on');
 function editStudent(id){const s=id?S.students.find(x=>x.id===id):fixSt({name:'',by:'',school:'',phone:'',parent:'',photo:''});let photo=s.photo||'',mic=s.icon||'';
  modal(`<h2>${id?'Sửa học sinh':'Thêm học sinh'}</h2><label for="m-name">Họ tên</label><input id="m-name" value="${esc(s.name)}"><div class="row"><div><label for="m-by">Năm sinh</label><input id="m-by" type="number" value="${esc(s.by)}"></div><div><label for="m-school">Trường / lớp</label><input id="m-school" value="${esc(s.school)}"></div></div>
  <div class="row"><div><label for="m-phone">SĐT phụ huynh</label><input id="m-phone" inputmode="tel" value="${esc(s.phone)}"></div><div><label for="m-parent">Tên phụ huynh</label><input id="m-parent" value="${esc(s.parent)}"></div></div>
+ <div class="row"><div style="flex:0 1 160px"><label for="m-pts">Tổng điểm</label><input id="m-pts" type="number" value="${esc(s.points||0)}"></div><div><p class="small muted" style="margin:0 0 12px">Sửa trực tiếp khi cần điều chỉnh; cộng điểm hằng ngày nên dùng mục Cộng điểm để có lịch sử.</p></div></div>
+ <label>Điểm kỹ năng</label><div class="row">${Object.entries(SK).map(([k,v])=>`<div style="flex:1 1 150px"><label class="small" for="m-sk-${k}" style="margin:4px 0 2px;font-weight:500">${esc(v.n)}</label><input id="m-sk-${k}" data-msk="${k}" type="number" value="${esc(s.skills[k]||0)}"></div>`).join('')}</div>
  <label for="m-nick">Biệt danh (ẩn tên thật trên bảng vàng)</label><input id="m-nick" maxlength="30" value="${esc(s.nick||'')}"><label>Biểu tượng đại diện</label>${picker(s.icon||'',' data-mic')}
  <label>Khóa đang học</label><div class="chips" style="flex-wrap:wrap">${S.courses.filter(c=>!c.archived).map(c=>`<button type="button" class="chip ${s.learning.some(l=>l.c===c.id)?'on':''}" data-ln="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div><label>Khóa đã hoàn thành</label><div class="chips" style="flex-wrap:wrap">${S.courses.map(c=>`<button type="button" class="chip ${s.done.includes(c.id)?'on':''}" data-dn="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
- <div class="flex" style="margin-top:18px;justify-content:space-between"><span class="flex"><button class="btn" id="m-save" type="button">Lưu</button><button class="btn o" id="m-x" type="button">Đóng</button></span>${id?'<button class="btn p" id="m-del" type="button">Xóa học sinh</button>':''}</div>`);
+ <div class="flex" style="margin-top:18px;justify-content:space-between"><span class="flex"><button class="btn" id="m-save" type="button">Lưu</button><button class="btn o" id="m-x" type="button">Đóng</button></span>${id&&can('full')?'<button class="btn p" id="m-del" type="button">Xóa học sinh</button>':''}</div>`);
  $('#modal').querySelectorAll('[data-mic]').forEach(b=>b.onclick=()=>{mic=b.dataset.mic;$('#modal').querySelectorAll('[data-mic]').forEach(x=>x.classList.toggle('on',x===b))});
  $('#modal').querySelectorAll('[data-dn],[data-ln]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
  $('#m-x').onclick=close;
- $('#m-save').onclick=async()=>{const n={...clone(s),nick:$('#m-nick').value.trim().slice(0,30),icon:mic,name:$('#m-name').value.trim(),by:Number($('#m-by').value)||'',school:$('#m-school').value.trim(),phone:ph($('#m-phone').value),parent:$('#m-parent').value.trim(),photo:mic?'':img(photo)};
+ $('#m-save').onclick=async()=>{const n={...clone(s),points:Math.max(0,Number($('#m-pts').value)||0),skills:Object.fromEntries([...document.querySelectorAll('[data-msk]')].map(i=>[i.dataset.msk,Math.max(0,Number(i.value)||0)]).filter(x=>x[1])),nick:$('#m-nick').value.trim().slice(0,30),icon:mic,name:$('#m-name').value.trim(),by:Number($('#m-by').value)||'',school:$('#m-school').value.trim(),phone:ph($('#m-phone').value),parent:$('#m-parent').value.trim(),photo:mic?'':img(photo)};
   if(!n.name){toast('Nhập họ tên học sinh.');return}n.done=[...$('#modal').querySelectorAll('[data-dn].on')].map(b=>b.dataset.dn);const ln=[...$('#modal').querySelectorAll('[data-ln].on')].map(b=>b.dataset.ln);n.learning=n.learning.filter(l=>ln.includes(l.c));ln.forEach(cid=>{if(!n.learning.some(l=>l.c===cid))n.learning.push({c:cid,att:0,total:lessonsOf(course(cid)).length||course(cid)?.sessions||20,start:new Date().toISOString().slice(0,10)})});n.learning=n.learning.filter(l=>!n.done.includes(l.c));n.at=n.at||Date.now();
   if(await act(()=>put('st',id||uid(),n),'Đã lưu học sinh'))close()};
- if(id)$('#m-del').onclick=async()=>{const b=$('#m-del');if(b.dataset.ok){if(await act(()=>del('st',id),'Đã xóa '+s.name))close()}else{b.dataset.ok=1;b.textContent='Bấm lần nữa để xóa vĩnh viễn'}}}
+ if(id&&$('#m-del'))$('#m-del').onclick=async()=>{const b=$('#m-del');if(b.dataset.ok){if(await act(()=>del('st',id),'Đã xóa '+s.name))close()}else{b.dataset.ok=1;b.textContent='Bấm lần nữa để xóa vĩnh viễn'}}}
 function editCourse(id){const c=id?course(id):{name:'',skill:'scratch',sessions:10,fee:1000000,ageMin:8,ageMax:14,pre:'',sched:'',desc:'',ord:S.courses.length+1};
  modal(`<h2>${id?'Sửa khóa học':'Thêm khóa học'}</h2><label for="k-name">Tên khóa</label><input id="k-name" value="${esc(c.name)}">
  <div class="row"><div><label for="k-skill">Kỹ năng</label><select id="k-skill"><option value="">Không gắn kỹ năng</option>${Object.entries(SK).map(([k,s])=>`<option value="${k}" ${c.skill===k?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div><div><label for="k-pre">Nên học trước</label><select id="k-pre"><option value="">Không</option>${S.courses.filter(x=>x.id!==id).map(x=>`<option value="${esc(x.id)}" ${c.pre===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div></div>
@@ -704,7 +753,7 @@ function render(){const v=view(),c=S.center,name=c.name||'ICT & Coding';$('#cnam
  $('#foot').innerHTML=`<div><b>${esc(name)}</b><br>Tin học văn phòng · Lập trình · Thiết kế · AI</div><div>${c.hot?'Hotline: <b>'+esc(c.hot)+'</b><br>':''}${esc(c.addr||'')}</div>`;
  renderSkf();renderBoard();renderMap();renderCourses();renderPay();renderTrack();renderAdmin()}
 addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
-function logout(){admin=false;PW='';try{sessionStorage.removeItem('ict-pw')}catch(e){}refresh().catch(()=>{});render()}
+function logout(){admin=false;PW='';PU='';ROLE='';try{sessionStorage.removeItem('ict-pw');sessionStorage.removeItem('ict-pu')}catch(e){}refresh().catch(()=>{});render()}
 
 document.addEventListener('click',async e=>{if(e.target.closest('select'))return;const t=e.target.closest('button,a,[data-pick],[data-open],[data-opena]');if(!t)return;const d=t.dataset;
  if(d.cp!==undefined){try{await navigator.clipboard.writeText(d.cp);toast('Đã chép: '+d.cp)}catch(er){toast('Hãy chép thủ công: '+d.cp)}return}
@@ -726,6 +775,8 @@ document.addEventListener('click',async e=>{if(e.target.closest('select'))return
  if(d.openf){openProfile(TR.students.find(x=>x.id===d.openf),true);return}
  if(d.eval){evalLesson($('#aw-st').value,d.eval);return}
  if(d.mv){moveModal(d.sid,d.cid,d.mv);return}
+ if(d.redit){editReg(d.redit);return}if(t.id==='a-addrg'){editReg(null);return}
+ if(d.adedit){editAdmin(d.adedit);return}if(t.id==='a-addad'){editAdmin(null);return}
  if(d.redeem){t.disabled=true;try{await api('redeem',{phone:TQ,sid:d.sid,mid:d.redeem});const st=TR.students.find(x=>x.id===d.sid);st.rewards={...st.rewards,[d.redeem]:{st:'cho',at:Date.now()}};renderTrack();toast('Đã gửi yêu cầu đổi quà. Trung tâm sẽ trao quà cho bé!');if(admin)refresh()}catch(e){toast(e.message);t.disabled=false}return}
  if(d.give){const s0=S.students.find(x=>x.id===d.give);const n=clone(s0);n.rewards[d.gm]={...n.rewards[d.gm],st:'xong',done:Date.now()};act(()=>put('st',n.id,n),'Đã trao quà cho '+n.name);return}
  if(d.msdel!==undefined){MSD.splice(Number(d.msdel),1);renderMsEdit();return}
@@ -767,19 +818,19 @@ $('#rform').addEventListener('submit',e=>{e.preventDefault();const p=ph($('#rpho
 $('#pform').addEventListener('submit',async e=>{e.preventDefault();const q=$('#pq').value.trim();if(!q)return;try{const d=await api('lookup',{q});PR=arr(d.regs).map(fixRg).sort((a,b)=>b.at-a.at);renderPay()}catch(er){toast(er.message)}});
 $('#tform').addEventListener('submit',async e=>{e.preventDefault();const p=ph($('#tphone').value);if(p.length<9){toast('Số điện thoại chưa đúng.');return}
  try{const d=await api('family',{phone:p});TQ=p;TR={students:arr(d.students).map(fixSt),regs:arr(d.regs).map(fixRg).sort((a,b)=>b.at-a.at)};renderTrack()}catch(er){toast(er.message)}});
-$('#alogin').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#apw').value;if(!pw)return;PW=pw;
- try{await api('login',{pw});admin=true;try{sessionStorage.setItem('ict-pw',pw)}catch(er){}$('#apw').value='';await refresh();toast('Đã đăng nhập quản trị')}catch(er){PW='';toast(er.message)}});
+$('#alogin').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#apw').value;if(!pw)return;PW=pw;PU=$('#auser').value.trim().toLowerCase();
+ try{const r=await api('login',{pw});admin=true;ROLE=r.role;ANAME=r.name;try{sessionStorage.setItem('ict-pw',pw);sessionStorage.setItem('ict-pu',PU)}catch(er){}$('#apw').value='';await refresh();toast('Xin chào '+(ANAME||'quản trị')+' ('+(ROLES[ROLE]||ROLE)+')')}catch(er){PW='';PU='';toast(er.message)}});
 $('#aw-sk').innerHTML='<option value="">Không gắn kỹ năng</option>'+Object.entries(SK).map(([k,s])=>`<option value="${k}">${esc(s.n)}</option>`).join('');
 $('#aw-pre').innerHTML=PRE.map(p=>`<button type="button" class="chip" data-pre="${p[0]}" data-pn="${esc(p[1])}">${p[0]>0?'+':''}${p[0]} ${esc(p[1])}</button>`).join('');
 $('#s-bank').innerHTML='<option value="">Chọn ngân hàng</option>'+BANKS.map(b=>`<option value="${b[0]}">${b[1]}</option>`).join('');
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#mask').classList.contains('on'))refresh().catch(()=>{})});
 
 async function boot(){render();
- try{PW=sessionStorage.getItem('ict-pw')||''}catch(e){}
+ try{PW=sessionStorage.getItem('ict-pw')||'';PU=sessionStorage.getItem('ict-pu')||''}catch(e){}
  if(location.protocol==='file:'){startDemo();return}
- try{if(PW){try{await api('login',{pw:PW});admin=true}catch(e){if(e.net)throw e;PW=''}}await refresh()}
+ try{if(PW){try{const r=await api('login',{pw:PW});admin=true;ROLE=r.role;ANAME=r.name}catch(e){if(e.net)throw e;PW='';PU=''}}await refresh()}
  catch(e){if(e.net)startDemo();else banner(e.message)}}
-async function startDemo(){MODE='demo';LD=loadLocal();$('#alogin-note').textContent='Chế độ xem thử: nhập mật khẩu bất kỳ.';banner('Chế độ xem thử: chưa kết nối máy chủ, dữ liệu chỉ lưu trên trình duyệt này.');if(PW)admin=true;await refresh()}
+async function startDemo(){MODE='demo';LD=loadLocal();$('#alogin-note').textContent='Chế độ xem thử: nhập mật khẩu bất kỳ.';banner('Chế độ xem thử: chưa kết nối máy chủ, dữ liệu chỉ lưu trên trình duyệt này.');if(PW){admin=true;ROLE='owner'}await refresh()}
 boot();
 }
 </script>
