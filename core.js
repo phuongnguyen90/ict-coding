@@ -117,6 +117,13 @@
         s.rewards[m.id] = { st: 'cho', at: Date.now() };
         await store.put('st', s.id, s); return { ok: true };
       }
+      case 'transfer': case 'choice': {
+        const rg = await store.all('rg'); const r = rg[String(b.id || '')];
+        if (!r || r.cancel || ph(b.phone || '') !== r.phone && String(b.code || '').toUpperCase() !== r.code) throw E(404, 'Không tìm thấy đơn đăng ký.');
+        if (action === 'transfer') { if (!r.transferAt) r.transferAt = Date.now(); }
+        else { if (!r.seated || r.invoice) throw E(400, 'Đơn này chưa thể chọn.'); if (!['tiep', 'dung'].includes(b.choice)) throw E(400, 'Lựa chọn không hợp lệ.'); r.choice = b.choice; r.choiceAt = Date.now(); }
+        await store.put('rg', r.id, r); return { reg: r };
+      }
       case 'login':
         if (!admin) throw E(401, 'Mật khẩu chưa đúng.');
         return { ok: true };
