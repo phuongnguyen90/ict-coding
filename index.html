@@ -253,6 +253,7 @@ const arr=a=>Array.isArray(a)?a:[];
 const sk=k=>SK[k]||{n:k||'Khác',g:'?',c:'#8fa9a0'};
 const course=id=>S.courses.find(c=>c.id===id);
 const cname=id=>course(id)?.name||id;
+const levelOf=c=>(String(c.name).match(/Level\s*\d+/i)||[c.archived?'Đã kết thúc':'Khóa học'])[0];
 const lv=xp=>Math.min(10,1+Math.floor((xp||0)/100));
 function rank(p){p=p||0;let i=0;RANKS.forEach((r,j)=>{if(p>=r[0])i=j});const c=RANKS[i],n=RANKS[i+1];return{name:c[1],col:c[2],next:n,pct:n?Math.round((p-c[0])/(n[0]-c[0])*100):100}}
 const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%360;return h};
@@ -310,7 +311,7 @@ function payCard(r){const c=S.center,bank=BANKS.find(b=>b[0]===c.bin);
 /* ---------- Bảng vàng ---------- */
 let skF='',qF='';
 function renderBoard(){const st=S.students,tot=st.reduce((a,s)=>a+(s.points||0),0),learning=st.filter(s=>s.learning.length).length;
- $('#hstats').innerHTML=[[st.length,'học sinh'],[learning,'đang theo học'],[S.courses.length,'khóa học'],[fmt(tot),'điểm toàn trung tâm']].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ $('#hstats').innerHTML=[[st.length,'học sinh'],[learning,'đang theo học'],[S.courses.filter(c=>!c.archived).length,'khóa đang mở'],[fmt(tot),'điểm toàn trung tâm']].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
  const score=s=>skF?(s.skills?.[skF]||0):(s.points||0);
  let list=[...st].sort((a,b)=>score(b)-score(a));if(skF)list=list.filter(s=>score(s)>0);
  const shown=qF?list.filter(s=>norm(s.name).includes(norm(qF))):list;
@@ -330,7 +331,7 @@ function buildKids(fam){const kids=arr(fam.students).map(fixSt).map(s=>({key:s.i
   if(!k.parent)k.parent=r.parent;k.pending=[...k.pending,...r.courses]});
  return{kids,parent:(kids.find(k=>k.parent)||{}).parent||''}}
 function suggest(kid,by){const age=by?YEAR-by:0,taken=new Set([...(kid?.done||[]),...(kid?.learning||[]),...(kid?.pending||[])]);
- return S.courses.filter(c=>!taken.has(c.id)).map(c=>{let s=0;if(age&&age>=c.ageMin&&age<=c.ageMax)s+=3;else if(age&&(age<c.ageMin-1||age>c.ageMax+2))s-=3;
+ return S.courses.filter(c=>!c.archived&&!taken.has(c.id)).map(c=>{let s=0;if(age&&c.ageMin){if(age>=c.ageMin&&age<=c.ageMax)s+=3;else if(age<c.ageMin-1||age>c.ageMax+2)s-=3}
   if(c.pre){(kid?.done||[]).includes(c.pre)||(kid?.learning||[]).includes(c.pre)?s+=2:s-=2}if(kid?.skills?.[c.skill])s+=1;return{c,s}}).sort((a,b)=>b.s-a.s||(a.ord||0)-(b.ord||0))}
 async function startReg(phone){$('#rbody').innerHTML='<p class="muted">Đang tìm thông tin…</p>';
  try{const fam=await api('family',{phone});const f=buildKids(fam);R={phone,parent:f.parent,kids:f.kids,key:f.kids[0]?.key||'new',nw:{name:'',by:'',school:'',photo:''},sel:new Set(preCourse&&course(preCourse)?[preCourse]:[]),done:null};preCourse=null;renderReg()}
@@ -347,7 +348,7 @@ function renderReg(){const el=$('#rbody');if(!R){el.innerHTML='';return}
  else h+=`<p class="small muted" style="margin:10px 0 0">${[kid.by?'Sinh năm '+esc(kid.by):'',esc(kid.school||'')].filter(Boolean).join(' · ')}${kid.done.length?' · Đã học: '+kid.done.map(cname).map(esc).join(', '):''}${kid.learning.length?' · Đang học: '+kid.learning.map(cname).map(esc).join(', '):''}</p>`;
  h+=`</div><h2 style="margin:24px 0 4px">Chọn khóa học</h2><p class="small muted" style="margin:0 0 12px">${isNew?'Gợi ý dựa trên độ tuổi của bé.':'Chỉ hiện các khóa bé chưa học; khóa phù hợp nhất được đánh dấu gợi ý.'}</p>`;
  const by=isNew?Number(R.nw.by):kid.by,sg=suggest(kid,by),taken=kid?[...kid.done,...kid.learning,...kid.pending]:[];
- h+=`<div class="grid">${sg.map((x,i)=>ccard(x.c,{pick:1,sel:R.sel.has(x.c.id),hint:i<3&&x.s>0,kid:kid||null})).join('')}${S.courses.filter(c=>taken.includes(c.id)).map(c=>ccard(c,{off:(kid.done.includes(c.id)?'Đã học':kid.learning.includes(c.id)?'Đang học':'Chờ xếp lớp')})).join('')}</div>`;
+ h+=`<div class="grid">${sg.map((x,i)=>ccard(x.c,{pick:1,sel:R.sel.has(x.c.id),hint:i<3&&x.s>=0,kid:kid||null})).join('')}${S.courses.filter(c=>taken.includes(c.id)).map(c=>ccard(c,{off:(kid.done.includes(c.id)?'Đã học':kid.learning.includes(c.id)?'Đang học':'Chờ xếp lớp')})).join('')}</div>`;
  if(!S.courses.length)h+='<div class="empty">Trung tâm chưa đăng khóa học.</div>';
  const total=[...R.sel].reduce((a,id)=>a+(course(id)?.fee||0),0);
  h+=`<div class="sum"><div><div class="small" style="opacity:.8">${R.sel.size} khóa đã chọn</div><div class="price">${vnd(total)}</div></div><button class="btn y" id="r-go" type="button" ${R.sel.size?'':'disabled'}>Đăng ký & lấy mã QR</button></div>`;
@@ -355,9 +356,9 @@ function renderReg(){const el=$('#rbody');if(!R){el.innerHTML='';return}
 function ccard(c,o={}){const s=sk(c.skill),age=`${c.ageMin||'?'}–${c.ageMax||'?'} tuổi`;
  const preNote=c.pre&&o.kid!==undefined&&!(o.kid&&(o.kid.done.includes(c.pre)||o.kid.learning.includes(c.pre)))?`<span class="small muted">Nên học trước: ${esc(cname(c.pre))}</span>`:'';
  return `<article class="card ccard ${o.pick?'pick':''} ${o.sel?'sel':''} ${o.off?'off':''}" style="--c:${s.c}" ${o.pick?`data-pick="${esc(c.id)}" tabindex="0" role="checkbox" aria-checked="${o.sel?'true':'false'}"`:''}>
- <div class="flex" style="justify-content:space-between">${chip(c.skill)}${o.off?`<span class="tag b">${o.off}</span>`:o.sel?'<span class="tag g">Đã chọn</span>':o.hint?'<span class="tag">Gợi ý cho bé</span>':''}</div>
- <h3>${esc(c.name)}</h3><div class="small muted">${esc(c.sessions)} buổi · ${age}${c.sched?' · '+esc(c.sched):''}</div>${c.desc?`<div class="small">${esc(c.desc)}</div>`:''}${preNote}
- <div class="flex" style="justify-content:space-between;margin-top:auto"><span class="price">${vnd(c.fee)}</span>${o.cat?`<a class="btn s" href="#dang-ky" data-reg="${esc(c.id)}">Đăng ký</a>`:''}</div></article>`}
+ <div class="flex" style="justify-content:space-between">${c.skill?chip(c.skill):`<span class="tag g">${esc(levelOf(c))}</span>`}${o.off?`<span class="tag b">${o.off}</span>`:o.sel?'<span class="tag g">Đã chọn</span>':o.hint?'<span class="tag">Gợi ý cho bé</span>':''}</div>
+ <h3>${esc(c.name)}</h3><div class="small muted">${[c.sessions?esc(c.sessions)+' buổi':'',c.ageMin?age:'',esc(c.sched||'')].filter(Boolean).join(' · ')}</div>${c.desc?`<div class="small">${esc(c.desc)}</div>`:''}${preNote}
+ <div class="flex" style="justify-content:space-between;margin-top:auto"><span class="price">${o.off?'':c.fee?vnd(c.fee):'Học phí: liên hệ'}</span>${o.cat?`<a class="btn s" href="#dang-ky" data-reg="${esc(c.id)}">Đăng ký</a>`:''}</div></article>`}
 function readPhoto(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const z=180,cv=document.createElement('canvas');cv.width=cv.height=z;const m=Math.min(im.width,im.height);cv.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);res(cv.toDataURL('image/jpeg',.78))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 async function submitReg(){const kid=R.kids.find(k=>k.key===R.key);R.parent=$('#r-parent').value.trim();
  const student=kid?{name:kid.name,by:kid.by||'',school:kid.school||'',photo:kid.sid?'':img(kid.photo)}:{...R.nw,by:Number(R.nw.by)||''};
@@ -388,7 +389,7 @@ function renderTrack(){const el=$('#tres');if(!TR){el.innerHTML='';return}
  +(regs.length?`<h2 style="margin-top:28px">Đăng ký & học phí</h2>`+regs.map(payCard).join(''):'')}
 
 /* ---------- Khóa học ---------- */
-function renderCourses(){$('#clist').innerHTML=S.courses.length?[...S.courses].sort((a,b)=>(a.ord||0)-(b.ord||0)).map(c=>ccard(c,{cat:1})).join(''):'<div class="empty" style="grid-column:1/-1">Chưa có khóa học.</div>'}
+function renderCourses(){const open=S.courses.filter(c=>!c.archived);$('#clist').innerHTML=open.length?[...open].sort((a,b)=>(a.ord||0)-(b.ord||0)).map(c=>ccard(c,{cat:1})).join(''):'<div class="empty" style="grid-column:1/-1">Chưa có khóa học.</div>'}
 
 /* ---------- Quản trị ---------- */
 let AF='cho',centerShown='';
@@ -403,7 +404,7 @@ function renderAdmin(){$('#alogin').hidden=admin;$('#adm').hidden=!admin;$('#a-o
  const sel=$('#aw-st'),cur=sel.value;sel.innerHTML=[...S.students].sort((a,b)=>a.name.localeCompare(b.name,'vi')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${fmt(s.points)} điểm</option>`).join('');if(cur&&S.students.some(s=>s.id===cur))sel.value=cur;
  renderLearn();
  $('#astu').innerHTML=S.students.length?`<table class="stack"><thead><tr><th>Học sinh</th><th>Phụ huynh</th><th class="r">Điểm</th><th>Đang học</th><th></th></tr></thead><tbody>${[...S.students].sort((a,b)=>(b.points||0)-(a.points||0)).map(s=>`<tr><td><div class="flex" style="flex-wrap:nowrap">${av(s,'',40)}<span><b>${esc(s.name)}</b>${s.sample?' <span class="tag b">mẫu</span>':''}<br><span class="small muted">${s.by?'SN '+esc(s.by):''} ${esc(s.school||'')}</span></span></div></td><td>${esc(s.parent)}<br><span class="small muted">${esc(s.phone)}</span></td><td class="r"><b>${fmt(s.points)}</b></td><td>${s.learning.map(l=>esc(cname(l.c))).join(', ')||'—'}</td><td><button class="btn s o" data-est="${esc(s.id)}">Sửa</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có học sinh.</div>';
- $('#acou').innerHTML=S.courses.length?`<table class="stack"><thead><tr><th>Khóa học</th><th>Kỹ năng</th><th class="r">Buổi</th><th>Độ tuổi</th><th class="r">Học phí</th><th></th></tr></thead><tbody>${[...S.courses].sort((a,b)=>(a.ord||0)-(b.ord||0)).map(c=>`<tr><td><b>${esc(c.name)}</b>${c.sched?`<br><span class="small muted">${esc(c.sched)}</span>`:''}</td><td>${chip(c.skill)}</td><td class="r">${esc(c.sessions)}</td><td>${esc(c.ageMin)}–${esc(c.ageMax)}</td><td class="r">${vnd(c.fee)}</td><td><button class="btn s o" data-eco="${esc(c.id)}">Sửa</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có khóa học.</div>';
+ $('#acou').innerHTML=S.courses.length?`<table class="stack"><thead><tr><th>Khóa học</th><th>Kỹ năng</th><th class="r">Buổi</th><th>Độ tuổi</th><th class="r">Học phí</th><th></th></tr></thead><tbody>${[...S.courses].sort((a,b)=>(a.ord||0)-(b.ord||0)).map(c=>`<tr><td><b>${esc(c.name)}</b>${c.archived?' <span class="tag b">đã kết thúc</span>':''}${c.sched?`<br><span class="small muted">${esc(c.sched)}</span>`:''}</td><td>${c.skill?chip(c.skill):'—'}</td><td class="r">${esc(c.sessions||'—')}</td><td>${c.ageMin?esc(c.ageMin)+'–'+esc(c.ageMax):'—'}</td><td class="r">${c.fee?vnd(c.fee):'—'}</td><td><button class="btn s o" data-eco="${esc(c.id)}">Sửa</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có khóa học.</div>';
  const c=S.center,cv=JSON.stringify(c);if(centerShown!==cv){centerShown=cv;$('#s-name').value=c.name||'';$('#s-hot').value=c.hot||'';$('#s-addr').value=c.addr||'';$('#s-bank').value=c.bin||'';$('#s-acc').value=c.acc||'';$('#s-accn').value=c.accName||''}
  $('#s-sample').hidden=!S.students.some(s=>s.sample)}
 function renderLearn(){const s=S.students.find(x=>x.id===$('#aw-st').value);const el=$('#aw-learn');
@@ -438,13 +439,13 @@ function editStudent(id){const s=id?S.students.find(x=>x.id===id):fixSt({name:''
  if(id)$('#m-del').onclick=async()=>{const b=$('#m-del');if(b.dataset.ok){if(await act(()=>del('st',id),'Đã xóa '+s.name))close()}else{b.dataset.ok=1;b.textContent='Bấm lần nữa để xóa vĩnh viễn'}}}
 function editCourse(id){const c=id?course(id):{name:'',skill:'scratch',sessions:10,fee:1000000,ageMin:8,ageMax:14,pre:'',sched:'',desc:'',ord:S.courses.length+1};
  modal(`<h2>${id?'Sửa khóa học':'Thêm khóa học'}</h2><label for="k-name">Tên khóa</label><input id="k-name" value="${esc(c.name)}">
- <div class="row"><div><label for="k-skill">Kỹ năng</label><select id="k-skill">${Object.entries(SK).map(([k,s])=>`<option value="${k}" ${c.skill===k?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div><div><label for="k-pre">Nên học trước</label><select id="k-pre"><option value="">Không</option>${S.courses.filter(x=>x.id!==id).map(x=>`<option value="${esc(x.id)}" ${c.pre===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div></div>
+ <div class="row"><div><label for="k-skill">Kỹ năng</label><select id="k-skill"><option value="">Không gắn kỹ năng</option>${Object.entries(SK).map(([k,s])=>`<option value="${k}" ${c.skill===k?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div><div><label for="k-pre">Nên học trước</label><select id="k-pre"><option value="">Không</option>${S.courses.filter(x=>x.id!==id).map(x=>`<option value="${esc(x.id)}" ${c.pre===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div></div>
  <div class="row"><div><label for="k-ses">Số buổi</label><input id="k-ses" type="number" value="${esc(c.sessions)}"></div><div><label for="k-fee">Học phí (đ)</label><input id="k-fee" type="number" step="50000" value="${esc(c.fee)}"></div></div>
  <div class="row"><div><label for="k-a1">Tuổi từ</label><input id="k-a1" type="number" value="${esc(c.ageMin)}"></div><div><label for="k-a2">đến</label><input id="k-a2" type="number" value="${esc(c.ageMax)}"></div><div><label for="k-ord">Thứ tự</label><input id="k-ord" type="number" value="${esc(c.ord)}"></div></div>
- <label for="k-sched">Lịch học</label><input id="k-sched" value="${esc(c.sched)}" placeholder="VD: T3–T5, 17h30–19h00"><label for="k-desc">Mô tả ngắn</label><textarea id="k-desc" rows="2">${esc(c.desc)}</textarea>
+ <label for="k-arch">Trạng thái</label><select id="k-arch"><option value="">Đang mở đăng ký</option><option value="1" ${c.archived?'selected':''}>Đã kết thúc (chỉ lưu lịch sử)</option></select><label for="k-sched">Lịch học</label><input id="k-sched" value="${esc(c.sched)}" placeholder="VD: T3–T5, 17h30–19h00"><label for="k-desc">Mô tả ngắn</label><textarea id="k-desc" rows="2">${esc(c.desc)}</textarea>
  <div class="flex" style="margin-top:18px;justify-content:space-between"><span class="flex"><button class="btn" id="k-save" type="button">Lưu</button><button class="btn o" id="k-x" type="button">Đóng</button></span>${id?'<button class="btn p" id="k-del" type="button">Xóa khóa</button>':''}</div>`);
  $('#k-x').onclick=close;
- $('#k-save').onclick=async()=>{const n={name:$('#k-name').value.trim(),skill:$('#k-skill').value,pre:$('#k-pre').value,sessions:Number($('#k-ses').value)||1,fee:Number($('#k-fee').value)||0,ageMin:Number($('#k-a1').value)||0,ageMax:Number($('#k-a2').value)||99,ord:Number($('#k-ord').value)||0,sched:$('#k-sched').value.trim(),desc:$('#k-desc').value.trim()};
+ $('#k-save').onclick=async()=>{const n={name:$('#k-name').value.trim(),skill:$('#k-skill').value,pre:$('#k-pre').value,sessions:Number($('#k-ses').value)||1,fee:Number($('#k-fee').value)||0,ageMin:Number($('#k-a1').value)||0,ageMax:Number($('#k-a2').value)||0,ord:Number($('#k-ord').value)||0,sched:$('#k-sched').value.trim(),desc:$('#k-desc').value.trim(),archived:!!$('#k-arch').value};
   if(!n.name){toast('Nhập tên khóa.');return}
   if(await act(()=>put('co',id||(plain(n.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)+'-'+uid().slice(-4)),n),'Đã lưu khóa học'))close()};
  if(id)$('#k-del').onclick=async()=>{const b=$('#k-del');if(b.dataset.ok){if(await act(()=>del('co',id),'Đã xóa khóa học'))close()}else{b.dataset.ok=1;b.textContent='Bấm lần nữa để xóa'}}}
