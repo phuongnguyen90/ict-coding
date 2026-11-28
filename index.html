@@ -199,7 +199,8 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
 
 <section class="view band" id="v-hanh-trinh"><div class="wrap">
  <h1>Bản đồ hành trình</h1>
- <p class="muted">Tích điểm để đi qua từng chặng. Mỗi chặng có một huy chương và một món quà. Tới chặng nào, bé có thể đổi quà ở mục Theo dõi con.</p>
+ <p class="muted">Hai lộ trình riêng: Lập trình (Scratch, Code.org, Python) và Tin học văn phòng (Word, PowerPoint, Canva, AI…). Điểm kỹ năng của lộ trình nào đưa bé đi tiếp trên lộ trình đó. Mỗi chặng có một huy chương và một món quà, tới chặng nào bé có thể đổi quà ở mục Theo dõi con.</p>
+ <div class="chips" id="mtabs" style="margin-top:16px"></div>
  <div class="map" id="map"></div>
 </div></section>
 
@@ -397,6 +398,7 @@ function payCard(r){const c=S.center,bank=BANKS.find(b=>b[0]===c.bin);
 
 
 /* ---------- Hồ sơ khóa học ---------- */
+function guessSkill(t){t=norm(t);return /scratch/.test(t)?'scratch':/code\.?org|computer science/.test(t)?'codeorg':/python/.test(t)?'python':/canva/.test(t)?'canva':/powerpoint|slide/.test(t)?'ppt':/excel|bang tinh/.test(t)?'excel':/van ban|word/.test(t)?'word':/go phim|10 ngon/.test(t)?'typing':/an toan/.test(t)?'safe':/\bai\b/.test(t)?'ai':''}
 const lessonsOf=c=>c?(arr(c.lessons).length?c.lessons:Array.from({length:Number(c.sessions)||0},(_,i)=>'Buổi '+(i+1))):[];
 const stars=n=>n?`<span class="stars" aria-label="${n} sao">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`:'';
 function courseBlock(s,cid,full){const c=course(cid),ls=lessonsOf(c),pg=(s.prog||{})[cid]||{},l=s.learning.find(x=>x.c===cid),done=s.done.includes(cid);
@@ -406,7 +408,7 @@ function courseBlock(s,cid,full){const c=course(cid),ls=lessonsOf(c),pg=(s.prog|
  <div class="small muted" style="margin:4px 0 8px">${l?.shift?esc(shiftName(cid,l.shift))+' · ':''}${tot?`Đã học ${n}/${tot} buổi`:''}${avg?` · Trung bình ${avg} sao`:''}</div><div class="bar" style="--c:${c?.skill?sk(c.skill).c:'var(--deep)'}"><i style="width:${pc}%"></i></div>
  ${ls.length?`<ol class="lessons">${ls.map((t,i)=>{const v=pg[i];return `<li class="${v?'':'todo'}"><span class="no">${i+1}</span><div><b>${esc(t)}</b>${v?.n&&full?`<div class="cmt">${esc(v.n)}</div>`:''}</div><div style="text-align:right">${v?stars(v.st)+`<div class="small muted">${v.d?new Date(v.d).toLocaleDateString('vi-VN'):''}</div>`:'<span class="small">Chưa học</span>'}</div></li>`}).join('')}</ol>`:(done?'<p class="small muted" style="margin:8px 0 0">Khóa đã kết thúc.</p>':'')}</div>`}
 function openProfile(st,full){const s=fixSt(clone(st)),r=rank(s.points),cs=[...s.learning.map(l=>l.c),...s.done.filter(c=>!s.learning.some(l=>l.c===c))];
- modal(`<div class="flex" style="flex-wrap:nowrap;gap:16px">${av(s,'',96)}<div><h2>${esc(full?s.name:dn(s))}</h2>${full&&s.nick?`<div class="small">Biệt danh: <b>${esc(s.nick)}</b></div>`:''}<div style="margin:6px 0"><span class="rk" style="--rc:${r.col}">${r.name}</span> <b class="big" style="font-size:22px">${fmt(s.points)}</b> <span class="small muted">điểm · ${reached(s.points)} huy chương</span></div></div></div>
+ modal(`<div class="flex" style="flex-wrap:nowrap;gap:16px">${av(s,'',96)}<div><h2>${esc(full?s.name:dn(s))}</h2>${full&&s.nick?`<div class="small">Biệt danh: <b>${esc(s.nick)}</b></div>`:''}<div style="margin:6px 0"><span class="rk" style="--rc:${r.col}">${r.name}</span> <b class="big" style="font-size:22px">${fmt(s.points)}</b> <span class="small muted">điểm · Lập trình ${fmt(tp(s,'code'))} · Văn phòng ${fmt(tp(s,'office'))} · ${medalsOf(s)} huy chương</span></div></div></div>
  ${cs.length?cs.map(c=>courseBlock(s,c,full)).join(''):'<p class="muted">Bé chưa có khóa học nào.</p>'}
  ${full?'':'<p class="small muted" style="margin:12px 0 0">Nhận xét chi tiết của giáo viên chỉ hiện cho phụ huynh ở mục Theo dõi con.</p>'}
  <div class="flex" style="margin-top:16px"><button class="btn o" id="pf-x" type="button">Đóng</button></div>`,true);$('#pf-x').onclick=close}
@@ -415,15 +417,17 @@ function evalLesson(sid,cid){const s0=S.students.find(x=>x.id===sid),c=course(ci
  modal(`<h2>Đánh giá buổi học</h2><p class="muted" style="margin:4px 0 0">${esc(s0.name)} · ${esc(cname(cid))}</p>
  <label for="e-ls">Bài học</label><select id="e-ls">${ls.map((t,i)=>`<option value="${i}" ${i===li?'selected':''}>${i+1}. ${esc(t)}${pg[i]?' (đã đánh giá)':''}</option>`).join('')}</select>
  <label>Mức độ hoàn thành</label><div class="starpick" id="e-st">${[1,2,3,4,5].map(n=>`<button type="button" data-es="${n}" class="${n<=st?'on':''}" aria-label="${n} sao">★</button>`).join('')}</div>
+ <label for="e-sk">Cộng điểm vào kỹ năng</label><select id="e-sk"><option value="">Không gắn kỹ năng</option>${Object.entries(SK).map(([k,v])=>`<option value="${k}">${esc(v.n)} (${esc(Object.values(TR_).find(x=>x.skills.includes(k))?.name||'')})</option>`).join('')}</select>
  <label for="e-n">Nhận xét của giáo viên</label><textarea id="e-n" rows="3" placeholder="VD: Hiểu vòng lặp, tự làm được game bắt bóng">${esc(pg[li]?.n||'')}</textarea>
- <div class="row"><div style="flex:0 1 160px"><label for="e-p">Cộng điểm</label><input id="e-p" type="number" value="${pg[li]?0:5}" step="5"></div><div><p class="small muted" style="margin:0 0 12px">Mặc định +5 điểm chuyên cần cho buổi mới; điểm được cộng vào kỹ năng của khóa nếu khóa có gắn kỹ năng.</p></div></div>
+ <div class="row"><div style="flex:0 1 160px"><label for="e-p">Cộng điểm</label><input id="e-p" type="number" value="${pg[li]?0:5}" step="5"></div><div><p class="small muted" style="margin:0 0 12px">Mặc định +5 điểm cho buổi mới. Kỹ năng được chọn tự động theo tên bài và quyết định lộ trình nào bé được tiến.</p></div></div>
  <div class="flex" style="margin-top:14px"><button class="btn" id="e-save" type="button">Lưu đánh giá</button><button class="btn o" id="e-x" type="button">Đóng</button></div>`);
  const paint=()=>document.querySelectorAll('[data-es]').forEach(b=>b.classList.toggle('on',Number(b.dataset.es)<=st));
  document.querySelectorAll('[data-es]').forEach(b=>b.onclick=()=>{st=Number(b.dataset.es);paint()});
- $('#e-ls').onchange=e=>{const i=Number(e.target.value),v=pg[i];$('#e-n').value=v?.n||'';st=v?.st||5;paint();$('#e-p').value=v?0:5};
+ const setSk=i=>{$('#e-sk').value=guessSkill(ls[i]||'')||c?.skill||''};setSk(li);
+ $('#e-ls').onchange=e=>{const i=Number(e.target.value),v=pg[i];setSk(i);$('#e-n').value=v?.n||'';st=v?.st||5;paint();$('#e-p').value=v?0:5};
  $('#e-x').onclick=close;
  $('#e-save').onclick=async()=>{const i=Number($('#e-ls').value),note=$('#e-n').value.trim(),pts=Number($('#e-p').value)||0;
-  await award(sid,pts,c?.skill||'',`${cname(cid)} – ${ls[i]||'Buổi '+(i+1)}${note?': '+note:''}`,x=>{x.prog=x.prog||{};x.prog[cid]={...(x.prog[cid]||{}),[i]:{d:Date.now(),st,n:note}};const l=x.learning.find(y=>y.c===cid);if(l)l.att=Math.min(l.total||99,Object.keys(x.prog[cid]).length)},true);close()}}
+  await award(sid,pts,$('#e-sk').value,`${cname(cid)} – ${ls[i]||'Buổi '+(i+1)}${note?': '+note:''}`,x=>{x.prog=x.prog||{};x.prog[cid]={...(x.prog[cid]||{}),[i]:{d:Date.now(),st,n:note}};const l=x.learning.find(y=>y.c===cid);if(l)l.att=Math.min(l.total||99,Object.keys(x.prog[cid]).length)},true);close()}}
 
 
 /* ---------- Ca học & chuyển lớp ---------- */
@@ -492,24 +496,29 @@ function editAdmin(user){const a=ADMINS.find(x=>x.user===user)||{user:'',name:''
 /* ---------- Hành trình & huy chương ---------- */
 const CANDY=[['#ff9fbf','#ff6f9c'],['#8fe3c8','#3fbf98'],['#ffd86b','#f2b400'],['#c3b2ff','#9a80f5'],['#ffbe93','#ff8c4a'],['#9fd8ff','#4fb2f0']];
 const MS=()=>arr(S.center.milestones).length?S.center.milestones:Core.MILESTONES;
-function medal(i,on=true){const c=on?CANDY[i%CANDY.length]:['#e3ebe8','#c9d6d1'];
+function medal(i,on=true,off=0){const c=on?CANDY[(i+off)%CANDY.length]:['#e3ebe8','#c9d6d1'];
  return `<svg class="medal" viewBox="0 0 64 74" aria-hidden="true"><path d="M18 2h12l5 24-10 5z" fill="${on?c[1]:'#c9d6d1'}"/><path d="M46 2H34l-5 24 10 5z" fill="${on?'#2F8F7A':'#d5dfdb'}"/>
  <circle cx="32" cy="46" r="24" fill="${c[1]}"/><circle cx="32" cy="46" r="19" fill="${c[0]}"/><path d="M18 40a15 15 0 0 1 22-11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>
  <text x="32" y="53" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="${on?'#24564C':'#9cb3ab'}">${i+1}</text></svg>`}
-const reached=p=>MS().filter(m=>(p||0)>=m.pts).length;
-function renderMap(){const ms=MS(),el=$('#map');const n=ms.length,gap=150,top=70,H=top*2+gap*n;
+const TR_=Core.TRACKS,tp=(s,t)=>Core.trackPts(s,t);
+const msOf=t=>MS().filter(m=>m.track===t).sort((a,b)=>a.pts-b.pts);
+const reachedT=(s,t)=>msOf(t).filter(m=>tp(s,t)>=m.pts).length;
+const medalsOf=s=>Object.keys(TR_).reduce((a,t)=>a+reachedT(s,t),0);
+let MT='code';
+function renderMap(){const ms=msOf(MT),el=$('#map');$('#mtabs').innerHTML=Object.entries(TR_).map(([k,v])=>`<button class="chip ${MT===k?'on':''}" data-mt="${k}" type="button">${esc(v.name)}</button>`).join('');const n=ms.length,gap=150,top=70,H=top*2+gap*n;
  const pts=[...Array(n+1)].map((_,i)=>({x:50+32*Math.sin(i*1.15),y:top+i*gap}));
  let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];d+=` C${a.x} ${a.y+gap*.55} ${b.x} ${b.y-gap*.55} ${b.x} ${b.y}`}
- const groups=pts.map(()=>[]);S.students.forEach(s=>groups[reached(s.points)].push(s));groups.forEach(g=>g.sort((a,b)=>b.points-a.points));
+ const groups=pts.map(()=>[]);S.students.forEach(s=>groups[reachedT(s,MT)].push(s));groups.forEach(g=>g.sort((a,b)=>tp(b,MT)-tp(a,MT)));
  const crowd=g=>g.length?`<div class="crowd">${g.slice(0,5).map(s=>`<span class="clickable" data-open="${esc(s.id)}" title="${esc(dn(s))}">${av(s)}</span>`).join('')}${g.length>5?`<span class="more">+${g.length-5}</span>`:''}</div>`:'';
  el.style.height=H+'px';
- el.innerHTML=`<svg class="road" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="var(--mint2)" stroke-width="34" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#fff" stroke-width="5" stroke-dasharray="2 16" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`
+ el.innerHTML=`<svg class="road" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="${MT==='code'?'var(--lilac)':'var(--mint2)'}" stroke-width="34" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#fff" stroke-width="5" stroke-dasharray="2 16" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`
  +`<div class="node" style="left:${pts[0].x}%;top:${pts[0].y}px"><div class="start">Xuất<br>phát</div>${crowd(groups[0])}</div>`
- +ms.map((m,i)=>{const p=pts[i+1],side=p.x<50?'r':'l',who=groups[i+1];return `<div class="node" style="left:${p.x}%;top:${p.y}px">${medal(i,true)}${crowd(who)}<div class="mlab ${side}"><b>${esc(m.name)}</b>${fmt(m.pts)} điểm<br><span class="gift">Quà: ${esc(m.gift)}</span>${who.length?`<br><span class="muted">${who.length} bạn đang ở chặng này</span>`:''}</div></div>`}).join('')}
-function medalTiles(s,canRedeem){const ms=MS(),rw=s.rewards||{};
- return `<div class="medals">${ms.map((m,i)=>{const ok=(s.points||0)>=m.pts,r=rw[m.id];
-  return `<div class="mt ${ok?'':'lock'}">${medal(i,ok)}<b>${esc(m.name)}</b><span class="muted">${fmt(m.pts)} điểm</span><span>Quà: ${esc(m.gift)}</span>${
-   !ok?`<span class="muted">Còn ${fmt(m.pts-(s.points||0))} điểm</span>`:r?.st==='xong'?'<span class="tag g">Đã nhận quà</span>':r?'<span class="tag w">Chờ trao quà</span>':canRedeem?`<button class="btn s" type="button" data-redeem="${esc(m.id)}" data-sid="${esc(s.id)}">Đổi quà</button>`:''}</div>`}).join('')}</div>`}
+ +ms.map((m,i)=>{const p=pts[i+1],side=p.x<50?'r':'l',who=groups[i+1];return `<div class="node" style="left:${p.x}%;top:${p.y}px">${medal(i,true,MT==='code'?0:2)}${crowd(who)}<div class="mlab ${side}"><b>${esc(m.name)}</b>${fmt(m.pts)} điểm ${esc(TR_[MT].name.toLowerCase())}<br><span class="gift">Quà: ${esc(m.gift)}</span>${who.length?`<br><span class="muted">${who.length} bạn đang ở chặng này</span>`:''}</div></div>`}).join('')}
+function medalTiles(s,canRedeem){return Object.entries(TR_).map(([t,v])=>`<div style="margin-top:10px"><b>${esc(v.name)}</b> <span class="small muted">· ${fmt(tp(s,t))} điểm · ${reachedT(s,t)}/${msOf(t).length} huy chương</span>${medalTrack(s,canRedeem,t)}</div>`).join('')}
+function medalTrack(s,canRedeem,t){const ms=msOf(t),rw=s.rewards||{},P=tp(s,t);
+ return `<div class="medals">${ms.map((m,i)=>{const ok=P>=m.pts,r=rw[m.id];
+  return `<div class="mt ${ok?'':'lock'}">${medal(i,ok,t==='code'?0:2)}<b>${esc(m.name)}</b><span class="muted">${fmt(m.pts)} điểm</span><span>Quà: ${esc(m.gift)}</span>${
+   !ok?`<span class="muted">Còn ${fmt(m.pts-P)} điểm</span>`:r?.st==='xong'?'<span class="tag g">Đã nhận quà</span>':r?'<span class="tag w">Chờ trao quà</span>':canRedeem?`<button class="btn s" type="button" data-redeem="${esc(m.id)}" data-sid="${esc(s.id)}">Đổi quà</button>`:''}</div>`}).join('')}</div>`}
 
 
 /* ---------- Phiếu tạm thu & hóa đơn ---------- */
@@ -581,7 +590,7 @@ function renderBoard(){const st=S.students,tot=st.reduce((a,s)=>a+(s.points||0),
  const mcol=['#FFE08A','#E3EAF0','#F7C9A8'];
  $('#podium').innerHTML=top.length?top.map((s,i)=>{const r=rank(s.points);return `<div class="pod p${i+1} clickable" data-open="${esc(s.id)}" tabindex="0" role="button"><div class="pmedal" style="background:${mcol[i]}">${i+1}</div>${av(s)}<div class="nm">${esc(dn(s))}</div><div style="margin:4px 0 6px"><span class="rk" style="--rc:${r.col}">${r.name}</span></div><div class="pts">${fmt(score(s))}</div><div class="sub" style="margin-bottom:10px">${skF?'điểm '+esc(sk(skF).n):'điểm tích lũy'}</div><div class="sks">${topSk(s,2).map(x=>chip(x[0],x[1])).join('')}</div></div>`}).join(''):(qF?'':`<div class="empty" style="grid-column:1/-1">${st.length?'Chưa có học sinh nào có điểm kỹ năng này.':'Chưa có học sinh nào. Thêm học sinh trong mục Quản trị.'}</div>`);
  $('#grid').innerHTML=rest.length?rest.map(s=>{const r=rank(s.points),pos=list.indexOf(s)+1;return `<article class="card scard clickable" data-open="${esc(s.id)}" tabindex="0" role="button" aria-label="Xem hồ sơ ${esc(dn(s))}"><div class="shead"><div class="num">${av(s)}<em>#${pos}</em></div><div><div class="nm">${esc(dn(s))}</div><div class="sub">${s.by?(YEAR-s.by)+' tuổi':''}${s.school&&!s.nick?' · '+esc(s.school):''}</div><span class="rk" style="--rc:${r.col}">${r.name}</span></div></div>
- <div class="flex" style="justify-content:space-between"><div class="big">${fmt(score(s))} <small>điểm</small></div>${reached(s.points)?`<span class="mchip">${medal(reached(s.points)-1)} ${reached(s.points)} huy chương</span>`:''}${r.next?`<span class="small muted">còn ${fmt(r.next[0]-(s.points||0))} lên ${r.next[1]}</span>`:''}</div>
+ <div class="flex" style="justify-content:space-between"><div class="big">${fmt(score(s))} <small>điểm</small></div>${medalsOf(s)?`<span class="mchip">${medal(medalsOf(s)-1)} ${medalsOf(s)} huy chương</span>`:''}${r.next?`<span class="small muted">còn ${fmt(r.next[0]-(s.points||0))} lên ${r.next[1]}</span>`:''}</div>
  <div class="bar" style="--c:${r.col}"><i style="width:${r.pct}%"></i></div><div class="sks">${topSk(s).map(x=>chip(x[0],x[1])).join('')||'<span class="small muted">Đang chờ nhận điểm kỹ năng đầu tiên</span>'}</div></article>`}).join(''):(qF?'<div class="empty" style="grid-column:1/-1">Không tìm thấy học sinh phù hợp.</div>':'')}
 function renderSkf(){$('#skf').innerHTML=`<button class="chip ${skF?'':'on'}" data-sk="">Tất cả</button>`+Object.entries(SK).map(([k,s])=>`<button class="chip ${skF===k?'on':''}" data-sk="${k}" style="--c:${s.c}">${esc(s.n)}</button>`).join('')}
 
@@ -673,8 +682,8 @@ function renderAdmin(){$('#alogin').hidden=admin;$('#adm').hidden=!admin;$('#a-o
  const c=S.center,cv=JSON.stringify(c);if(centerShown!==cv){centerShown=cv;$('#s-name').value=c.name||'';$('#s-hot').value=c.hot||'';$('#s-addr').value=c.addr||'';$('#s-bank').value=c.bin||'';$('#s-acc').value=c.acc||'';$('#s-accn').value=c.accName||''}
  $('#s-sample').hidden=!S.students.some(s=>s.sample)}
 let MSD=null;
-function renderMsEdit(){if(!MSD)MSD=clone(MS());$('#msedit').innerHTML=`<table><thead><tr><th></th><th>Điểm</th><th>Tên huy chương</th><th>Quà</th><th></th></tr></thead><tbody>${MSD.map((m,i)=>`<tr><td style="width:48px">${medal(i).replace('class="medal"','class="medal" style="width:40px;filter:none"')}</td><td style="width:110px"><input type="number" data-msp="${i}" value="${esc(m.pts)}"></td><td><input data-msn="${i}" value="${esc(m.name)}"></td><td><input data-msg="${i}" value="${esc(m.gift)}"></td><td><button class="btn s o" data-msdel="${i}" type="button">Xóa</button></td></tr>`).join('')}</tbody></table>`}
-function readMsEdit(){MSD.forEach((m,i)=>{m.pts=Number(document.querySelector(`[data-msp="${i}"]`).value)||0;m.name=document.querySelector(`[data-msn="${i}"]`).value.trim();m.gift=document.querySelector(`[data-msg="${i}"]`).value.trim()});MSD.sort((a,b)=>a.pts-b.pts)}
+function renderMsEdit(){if(!MSD)MSD=clone(MS());$('#msedit').innerHTML=`<table><thead><tr><th>Lộ trình</th><th>Điểm</th><th>Tên huy chương</th><th>Quà</th><th></th></tr></thead><tbody>${MSD.map((m,i)=>`<tr><td style="width:150px"><select data-mst="${i}">${Object.entries(TR_).map(([k,v])=>`<option value="${k}" ${m.track===k?'selected':''}>${esc(v.name)}</option>`).join('')}</select></td><td style="width:110px"><input type="number" data-msp="${i}" value="${esc(m.pts)}"></td><td><input data-msn="${i}" value="${esc(m.name)}"></td><td><input data-msg="${i}" value="${esc(m.gift)}"></td><td><button class="btn s o" data-msdel="${i}" type="button">Xóa</button></td></tr>`).join('')}</tbody></table>`}
+function readMsEdit(){MSD.forEach((m,i)=>{m.pts=Number(document.querySelector(`[data-msp="${i}"]`).value)||0;m.name=document.querySelector(`[data-msn="${i}"]`).value.trim();m.gift=document.querySelector(`[data-msg="${i}"]`).value.trim();m.track=document.querySelector(`[data-mst="${i}"]`).value});MSD.sort((a,b)=>(a.track>b.track?1:a.track<b.track?-1:0)||a.pts-b.pts)}
 function renderBill(){const list=S.regs.filter(r=>r.paid&&r.seated&&!r.cancel&&!isOld(r)&&(!r.invoice||(r.invoice.type==='3b'&&!r.invoice.refunded))).sort((a,b)=>learned(b)-learned(a));
  $('#abill').innerHTML=list.length?`<table class="stack"><thead><tr><th>Mã</th><th>Học sinh</th><th>Đã học</th><th>Phụ huynh chọn</th><th class="r">Học phí</th><th></th></tr></thead><tbody>${list.map(r=>{const n=learned(r),st=settle(r);return `<tr><td><b>${esc(r.code)}</b></td><td>${esc(r.student.name)}<br><span class="small muted">${r.courses.map(cname).map(esc).join(', ')}</span></td><td>${Math.min(n,99)}/3 buổi</td><td>${r.choice==='tiep'?'<span class="tag g">Tiếp tục</span>':r.choice==='dung'?'<span class="tag r">Dừng học</span>':'—'}</td><td class="r">${vnd(r.amount)}</td><td><div class="flex">${r.invoice?`<span class="small">Hoàn ${vnd(r.invoice.refund)}</span><button class="btn s" data-refunded="${esc(r.id)}">Đã hoàn tiền</button>`:`<button class="btn s" data-inv="full" data-rid="${esc(r.id)}" ${n<3?'title="Chưa đủ 3 buổi"':''}>Hóa đơn toàn khóa</button><button class="btn s o" data-inv="3b" data-rid="${esc(r.id)}">Dừng: hóa đơn 3 buổi, hoàn ${vnd(st.refund)}</button>`}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Chưa có đơn nào cần chốt.</div>'}
 function renderGifts(){const ms=MS(),list=[];S.students.forEach(s=>Object.entries(s.rewards||{}).forEach(([mid,r])=>{if(r.st==='cho'){const m=ms.find(x=>x.id===mid);list.push({s,m,mid,r})}}));
@@ -777,10 +786,11 @@ document.addEventListener('click',async e=>{if(e.target.closest('select'))return
  if(d.mv){moveModal(d.sid,d.cid,d.mv);return}
  if(d.redit){editReg(d.redit);return}if(t.id==='a-addrg'){editReg(null);return}
  if(d.adedit){editAdmin(d.adedit);return}if(t.id==='a-addad'){editAdmin(null);return}
+ if(d.mt){MT=d.mt;renderMap();return}
  if(d.redeem){t.disabled=true;try{await api('redeem',{phone:TQ,sid:d.sid,mid:d.redeem});const st=TR.students.find(x=>x.id===d.sid);st.rewards={...st.rewards,[d.redeem]:{st:'cho',at:Date.now()}};renderTrack();toast('Đã gửi yêu cầu đổi quà. Trung tâm sẽ trao quà cho bé!');if(admin)refresh()}catch(e){toast(e.message);t.disabled=false}return}
  if(d.give){const s0=S.students.find(x=>x.id===d.give);const n=clone(s0);n.rewards[d.gm]={...n.rewards[d.gm],st:'xong',done:Date.now()};act(()=>put('st',n.id,n),'Đã trao quà cho '+n.name);return}
- if(d.msdel!==undefined){MSD.splice(Number(d.msdel),1);renderMsEdit();return}
- if(t.id==='ms-add'){const last=MSD[MSD.length-1];MSD.push({id:'m'+Date.now().toString(36),pts:(last?.pts||0)+500,name:'Chặng mới',gift:''});renderMsEdit();return}
+ if(d.msdel!==undefined){readMsEdit();MSD.splice(Number(d.msdel),1);renderMsEdit();return}
+ if(t.id==='ms-add'){readMsEdit();const last=MSD[MSD.length-1];MSD.push({id:'m'+Date.now().toString(36),track:last?.track||'code',pts:(last?.pts||0)+500,name:'Chặng mới',gift:''});renderMsEdit();return}
  if(t.id==='ms-save'){readMsEdit();act(()=>api('center',{data:{...S.center,milestones:MSD}}),'Đã lưu các chặng');return}
  if(d.pick){R.sel.has(d.pick)?R.sel.delete(d.pick):R.sel.add(d.pick);renderReg();return}
  if(t.id==='r-go'){submitReg();return}

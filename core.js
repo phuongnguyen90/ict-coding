@@ -30,12 +30,19 @@
     photo: '', sample: true, at: 0,
   }));
 
+  const TRACKS = {
+    code: { name: 'Lập trình', skills: ['scratch', 'codeorg', 'python'] },
+    office: { name: 'Tin học văn phòng', skills: ['word', 'excel', 'ppt', 'canva', 'ai', 'typing', 'safe'] },
+  };
+  const trackPts = (s, t) => (TRACKS[t] ? TRACKS[t].skills : []).reduce((a, k) => a + (Number((s.skills || {})[k]) || 0), 0);
   const MILESTONES = [
-    [50, 'Mầm non công nghệ', 'Sticker ICT & Coding'], [150, 'Ngón tay tia chớp', 'Bút chì hoạt hình'], [300, 'Nhà sáng chế nhí', 'Sổ tay lập trình'],
-    [500, 'Hiệp sĩ thuật toán', 'Móc khóa robot'], [800, 'Phù thủy văn phòng', 'Bình nước'], [1200, 'Kỹ sư tí hon', 'Chuột máy tính'],
-    [1700, 'Bậc thầy sáng tạo', 'Balo nhỏ'], [2300, 'Ngôi sao ICT', 'Tai nghe'], [3000, 'Kim cương lập trình', 'Giấy khen + quà đặc biệt'],
-    [4000, 'Huyền thoại ICT & Coding', 'Cúp vinh danh'],
-  ].map((m, i) => ({ id: 'm' + (i + 1), pts: m[0], name: m[1], gift: m[2] }));
+    ['code', 50, 'Lập trình viên tập sự', 'Sticker ICT & Coding'], ['code', 150, 'Thợ ghép khối Scratch', 'Bút chì hoạt hình'], ['code', 300, 'Thám tử gỡ lỗi', 'Sổ tay lập trình'],
+    ['code', 500, 'Hiệp sĩ vòng lặp', 'Móc khóa robot'], ['code', 800, 'Nhà phát minh game', 'Bình nước'], ['code', 1200, 'Kỹ sư thuật toán', 'Chuột máy tính'],
+    ['code', 1800, 'Bậc thầy lập trình', 'Balo nhỏ'], ['code', 2500, 'Huyền thoại Code', 'Cúp vinh danh'],
+    ['office', 50, 'Ngón tay tia chớp', 'Sticker ICT & Coding'], ['office', 150, 'Phù thủy Word', 'Bút bi hoạt hình'], ['office', 300, 'Nhà soạn thảo nhí', 'Sổ tay xinh'],
+    ['office', 500, 'Đạo diễn PowerPoint', 'Móc khóa'], ['office', 800, 'Họa sĩ Canva', 'Bình nước'], ['office', 1200, 'Trợ lý AI thông thái', 'Tai nghe'],
+    ['office', 1800, 'Chuyên gia văn phòng', 'Balo nhỏ'], ['office', 2500, 'Huyền thoại Văn phòng', 'Cúp vinh danh'],
+  ].map((m, i) => ({ id: (m[0] === 'code' ? 'c' : 'o') + ((i % 8) + 1), track: m[0], pts: m[1], name: m[2], gift: m[3] }));
   const KINDS = ['st', 'co', 'rg'];
   const ph = s => { let d = String(s || '').replace(/\D/g, ''); if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2); return d; };
   const plain = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
@@ -57,9 +64,9 @@
   }
   function pubCenter(c) {
     c = c || {};
-    const ms = Array.isArray(c.milestones) && c.milestones.length ? c.milestones : MILESTONES;
+    const ms = Array.isArray(c.milestones) && c.milestones.some(m => TRACKS[m.track]) ? c.milestones : MILESTONES;
     return { name: c.name || 'ICT & Coding', hot: c.hot || '', addr: c.addr || '', bin: c.bin || '', acc: c.acc || '', accName: c.accName || '',
-      milestones: ms.slice(0, 30).map((m, i) => ({ id: icon(m.id) || 'm' + (i + 1), pts: Math.max(0, Number(m.pts) || 0), name: str(m.name, 60), gift: str(m.gift, 80) }))
+      milestones: ms.slice(0, 40).map((m, i) => ({ id: icon(m.id) || 'm' + (i + 1), track: TRACKS[m.track] ? m.track : 'code', pts: Math.max(0, Number(m.pts) || 0), name: str(m.name, 60), gift: str(m.gift, 80) }))
         .sort((a, b) => a.pts - b.pts) };
   }
   function code() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = 'ICT'; for (let i = 0; i < 5; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
@@ -112,7 +119,7 @@
         if (!s || p.length < 9 || ph(s.phone) !== p) throw E(404, 'Không tìm thấy học sinh.');
         const m = pubCenter(center).milestones.find(x => x.id === b.mid);
         if (!m) throw E(400, 'Chặng không tồn tại.');
-        if ((Number(s.points) || 0) < m.pts) throw E(400, 'Bé chưa tới chặng này.');
+        if (trackPts(s, m.track) < m.pts) throw E(400, 'Bé chưa tới chặng này.');
         s.rewards = s.rewards && typeof s.rewards === 'object' ? s.rewards : {};
         if (s.rewards[m.id]) throw E(400, 'Quà chặng này đã được đổi.');
         s.rewards[m.id] = { st: 'cho', at: Date.now() };
@@ -165,6 +172,6 @@
     throw E(400, 'Thao tác không hợp lệ.');
   }
 
-  const Core = { handle, COURSES, SAMPLES, MILESTONES, ph, plain, norm, uid, img };
+  const Core = { handle, COURSES, SAMPLES, MILESTONES, TRACKS, trackPts, ph, plain, norm, uid, img };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
