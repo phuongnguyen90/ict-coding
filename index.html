@@ -198,6 +198,18 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
 .idebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 5px 0 var(--shadow)}
 .task{display:flex;flex-direction:column;gap:6px}.task h3{font-size:19px}
 .who{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+.admgrid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;margin-top:18px;align-items:start}
+.anav{position:sticky;top:76px;background:var(--card);border-radius:22px;padding:12px;box-shadow:0 5px 0 var(--shadow);display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 96px);overflow:auto}
+.anav .g{font:700 12.5px "Be Vietnam Pro",sans-serif;color:var(--mute);margin:10px 8px 4px;text-transform:none}
+.anav .g:first-child{margin-top:2px}
+.anav button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;background:none;color:var(--ink);font:600 14.5px "Be Vietnam Pro",sans-serif;padding:9px 10px;border-radius:12px;cursor:pointer;min-height:40px}
+.anav button:hover{background:var(--soft)}.anav button.on{background:var(--mint);color:var(--deep)}
+.anav .n{min-width:22px;height:22px;border-radius:999px;background:#ef5b7a;color:#fff;font:800 12px "Be Vietnam Pro",sans-serif;display:grid;place-items:center;padding:0 6px}
+.apanes>.sec{margin-top:0}
+.todo{display:flex;gap:12px;align-items:center;cursor:pointer;border-color:transparent;box-shadow:0 5px 0 var(--shadow);text-align:left;font:inherit;color:var(--ink);width:100%}
+.todo b{font:800 30px "Baloo 2";color:var(--deep);min-width:44px;text-align:center}.todo.hot b{color:#d9466a}
+@media(max-width:860px){.admgrid{grid-template-columns:minmax(0,1fr)}.anav{position:sticky;top:60px;z-index:5;flex-direction:row;overflow-x:auto;max-height:none;padding:8px}.anav .g{display:none}.anav button{flex:none;white-space:nowrap}}
 @media(max-width:760px){.track,.qr{grid-template-columns:minmax(0,1fr)}.qr .code{max-width:240px;margin:0 auto;width:100%}}
 @media(max-width:600px){.podium{grid-template-columns:minmax(0,1fr);gap:26px}.pod.p1{order:1}.pod.p2{order:2}.pod.p3{order:3}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
@@ -325,11 +337,11 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
   <button class="btn" type="submit" style="margin-top:12px;width:100%">Đăng nhập</button>
   <p class="small muted" style="margin:10px 0 0" id="alogin-note">Chủ trung tâm để trống tên đăng nhập và dùng mật khẩu ADMIN_PASSWORD. Giáo viên, kế toán dùng tài khoản do chủ trung tâm cấp.</p>
  </form>
- <div id="adm" hidden>
-  <div class="stats" id="astats"></div>
-  <div class="sec" id="aseed" data-need="full" hidden><div class="note">Cơ sở dữ liệu đang trống. <button class="btn s" id="a-seed" type="button">Tạo 11 khóa học mẫu</button> <button class="btn s m" id="a-seed2" type="button">Tạo khóa học + học sinh mẫu</button></div></div>
-  <div class="sec" data-need="rg"><div class="flex" style="justify-content:space-between;margin-bottom:8px"><h2>Đơn đăng ký</h2><button class="btn s" id="a-addrg" type="button">Tạo đơn</button></div><div class="flex" style="margin-bottom:10px;align-items:center"><div class="chips" id="afl"></div><input id="ar-q" type="search" placeholder="Tìm mã, tên, SĐT…" style="max-width:260px" aria-label="Tìm đơn"></div><div class="scroll" id="aregs"></div></div>
-  <div class="sec card" data-need="st"><h2>Cộng điểm & điểm danh</h2>
+ <div id="adm" hidden><div class="admgrid"><nav class="anav" id="anav" aria-label="Mục quản trị"></nav><div class="apanes" id="apanes">
+  <div class="sec" data-pane="tq"><h2>Tổng quan</h2><div class="stats" id="astats" style="margin-top:12px"></div><h3 style="margin-top:22px">Việc cần làm</h3><div class="grid" id="atodo" style="margin-top:10px"></div></div>
+  <div class="sec" id="aseed" data-need="full" data-pane="tq" hidden><div class="note">Cơ sở dữ liệu đang trống. <button class="btn s" id="a-seed" type="button">Tạo 11 khóa học mẫu</button> <button class="btn s m" id="a-seed2" type="button">Tạo khóa học + học sinh mẫu</button></div></div>
+  <div class="sec" data-need="rg" data-pane="don"><div class="flex" style="justify-content:space-between;margin-bottom:8px"><h2>Đơn đăng ký</h2><button class="btn s" id="a-addrg" type="button">Tạo đơn</button></div><div class="flex" style="margin-bottom:10px;align-items:center"><div class="chips" id="afl"></div><input id="ar-q" type="search" placeholder="Tìm mã, tên, SĐT…" style="max-width:260px" aria-label="Tìm đơn"></div><div class="scroll" id="aregs"></div></div>
+  <div class="sec card" data-need="st" data-pane="diem"><h2>Cộng điểm & điểm danh</h2>
    <div class="row">
     <div><label for="aw-st">Học sinh</label><select id="aw-st"></select></div>
     <div><label for="aw-sk">Kỹ năng</label><select id="aw-sk"></select></div>
@@ -343,28 +355,28 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
    </div>
    <div id="aw-learn" style="margin-top:14px"></div>
   </div>
-  <div class="sec" data-need="st"><h2>Bài Scratch chờ duyệt</h2><div class="scroll" id="asubs"></div></div>
-  <div class="sec" data-need="st"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2>Bài tập Scratch</h2><button class="btn s" id="a-addas" type="button">Thêm bài tập</button></div><div class="scroll" id="atasks"></div></div>
-  <div class="sec" data-need="rg"><h2>Chốt học phí sau 3 buổi</h2><p class="small muted" style="margin:0 0 10px">Các đơn đã đóng tiền và đã xếp lớp, chưa xuất hóa đơn.</p><div class="scroll" id="abill"></div></div>
-  <div class="sec" data-need="st"><h2>Quà chờ trao</h2><div id="agifts"></div></div>
-  <div class="sec card" data-need="full"><h2>Các chặng hành trình & quà</h2><p class="small muted" style="margin:4px 0 0">Điểm cần đạt, tên huy chương và quà của từng chặng. Danh sách quà đang là gợi ý, cô sửa theo quà thực tế.</p><div id="msedit" class="scroll"></div>
+  <div class="sec" data-need="st" data-pane="sbcho"><h2>Bài Scratch chờ duyệt</h2><div class="scroll" id="asubs"></div></div>
+  <div class="sec" data-need="st" data-pane="sbbt"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2>Bài tập Scratch</h2><button class="btn s" id="a-addas" type="button">Thêm bài tập</button></div><div class="scroll" id="atasks"></div></div>
+  <div class="sec" data-need="rg" data-pane="chot"><h2>Chốt học phí sau 3 buổi</h2><p class="small muted" style="margin:0 0 10px">Các đơn đã đóng tiền và đã xếp lớp, chưa xuất hóa đơn.</p><div class="scroll" id="abill"></div></div>
+  <div class="sec" data-need="st" data-pane="qua"><h2>Quà chờ trao</h2><div id="agifts"></div></div>
+  <div class="sec card" data-need="full" data-pane="chang"><h2>Các chặng hành trình & quà</h2><p class="small muted" style="margin:4px 0 0">Điểm cần đạt, tên huy chương và quà của từng chặng. Danh sách quà đang là gợi ý, cô sửa theo quà thực tế.</p><div id="msedit" class="scroll"></div>
    <div class="flex" style="margin-top:12px"><button class="btn s o" id="ms-add" type="button">Thêm chặng</button><button class="btn s" id="ms-save" type="button">Lưu các chặng</button></div></div>
-  <div class="sec"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2>Học sinh</h2><button class="btn s" id="a-addst" type="button">Thêm học sinh</button></div>
+  <div class="sec" data-pane="hs"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2>Học sinh</h2><button class="btn s" id="a-addst" type="button">Thêm học sinh</button></div>
   <div class="row" style="margin-bottom:10px"><div><input id="as-q" type="search" placeholder="Tìm tên, biệt danh, SĐT, phụ huynh, trường…" aria-label="Tìm học sinh"></div>
    <div style="flex:0 1 220px"><select id="as-c" aria-label="Lọc theo khóa"></select></div><div style="flex:0 1 200px"><select id="as-sh" aria-label="Lọc theo ca"></select></div>
    <div style="flex:0 1 170px"><select id="as-o" aria-label="Sắp xếp"><option value="pts">Điểm cao trước</option><option value="name">Tên A–Z</option><option value="new">Mới thêm</option><option value="prog">Tiến độ cao trước</option></select></div></div>
   <div class="small muted" id="as-count" style="margin-bottom:6px"></div><div class="scroll" id="astu"></div></div>
-  <div class="sec" data-need="full"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2>Khóa học</h2><button class="btn s" id="a-addco" type="button">Thêm khóa</button></div><div class="scroll" id="acou"></div></div>
-  <div class="sec card" data-need="owner"><div class="flex" style="justify-content:space-between"><h2>Tài khoản quản trị</h2><button class="btn s" id="a-addad" type="button">Thêm tài khoản</button></div>
+  <div class="sec" data-need="full" data-pane="kh"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2>Khóa học</h2><button class="btn s" id="a-addco" type="button">Thêm khóa</button></div><div class="scroll" id="acou"></div></div>
+  <div class="sec card" data-need="owner" data-pane="tk"><div class="flex" style="justify-content:space-between"><h2>Tài khoản quản trị</h2><button class="btn s" id="a-addad" type="button">Thêm tài khoản</button></div>
    <p class="small muted" style="margin:4px 0 10px">Quản trị: toàn quyền trừ quản lý tài khoản. Giáo viên: chấm điểm, đánh giá buổi học, sửa hồ sơ học sinh, trao quà. Kế toán: đơn đăng ký, học phí, hóa đơn, hoàn tiền.</p><div class="scroll" id="aadmins"></div></div>
-  <div class="sec card" data-need="full"><h2>Thông tin trung tâm & tài khoản nhận học phí</h2>
+  <div class="sec card" data-need="full" data-pane="tt"><h2>Thông tin trung tâm & tài khoản nhận học phí</h2>
    <div class="row"><div><label for="s-name">Tên trung tâm</label><input id="s-name"></div><div><label for="s-hot">Hotline</label><input id="s-hot" inputmode="tel"></div></div>
    <label for="s-addr">Địa chỉ</label><input id="s-addr">
    <div class="row"><div><label for="s-bank">Ngân hàng</label><select id="s-bank"></select></div><div><label for="s-acc">Số tài khoản</label><input id="s-acc" inputmode="numeric"></div></div>
    <label for="s-accn">Tên chủ tài khoản (không dấu)</label><input id="s-accn" placeholder="NGUYEN THI HOANG PHUONG">
    <div class="flex" style="margin-top:14px"><button class="btn" id="s-save" type="button">Lưu thông tin</button><button class="btn o" id="s-sample" type="button">Xóa học sinh mẫu</button></div>
   </div>
- </div>
+ </div></div></div>
 </div></section>
 
 <footer class="band"><div class="wrap flex" style="justify-content:space-between" id="foot"></div></footer>
@@ -776,7 +788,7 @@ function renderAdmin(){$('#alogin').hidden=admin;$('#adm').hidden=!admin;$('#a-o
  renderStuTable();
  $('#acou').innerHTML=S.courses.length?`<table class="stack"><thead><tr><th>Khóa học</th><th>Kỹ năng</th><th class="r">Buổi</th><th>Độ tuổi</th><th class="r">Học phí</th><th></th></tr></thead><tbody>${[...S.courses].sort((a,b)=>(a.ord||0)-(b.ord||0)).map(c=>`<tr><td><b>${esc(c.name)}</b>${c.archived?' <span class="tag b">đã kết thúc</span>':''}${c.sched?`<br><span class="small muted">${esc(c.sched)}</span>`:''}${shiftsOf(c).length?`<br><span class="small muted">${shiftsOf(c).map(x=>esc(x.name)+(x.sched?': '+esc(x.sched):'')).join(' · ')}</span>`:''}</td><td>${c.skill?chip(c.skill):'—'}</td><td class="r">${esc(c.sessions||'—')}</td><td>${c.ageMin?esc(c.ageMin)+'–'+esc(c.ageMax):'—'}</td><td class="r">${c.fee?vnd(c.fee):'—'}</td><td><button class="btn s o" data-eco="${esc(c.id)}">Sửa</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có khóa học.</div>';
  const c=S.center,cv=JSON.stringify(c);if(centerShown!==cv){centerShown=cv;$('#s-name').value=c.name||'';$('#s-hot').value=c.hot||'';$('#s-addr').value=c.addr||'';$('#s-bank').value=c.bin||'';$('#s-acc').value=c.acc||'';$('#s-accn').value=c.accName||''}
- $('#s-sample').hidden=!S.students.some(s=>s.sample)}
+ $('#s-sample').hidden=!S.students.some(s=>s.sample);layoutAdmin()}
 let MSD=null;
 function renderMsEdit(){if(!MSD)MSD=clone(MS());$('#msedit').innerHTML=`<table><thead><tr><th>Lộ trình</th><th>Điểm</th><th>Tên huy chương</th><th>Quà</th><th></th></tr></thead><tbody>${MSD.map((m,i)=>`<tr><td style="width:150px"><select data-mst="${i}">${Object.entries(TR_).map(([k,v])=>`<option value="${k}" ${m.track===k?'selected':''}>${esc(v.name)}</option>`).join('')}</select></td><td style="width:110px"><input type="number" data-msp="${i}" value="${esc(m.pts)}"></td><td><input data-msn="${i}" value="${esc(m.name)}"></td><td><input data-msg="${i}" value="${esc(m.gift)}"></td><td><button class="btn s o" data-msdel="${i}" type="button">Xóa</button></td></tr>`).join('')}</tbody></table>`}
 function readMsEdit(){MSD.forEach((m,i)=>{m.pts=Number(document.querySelector(`[data-msp="${i}"]`).value)||0;m.name=document.querySelector(`[data-msn="${i}"]`).value.trim();m.gift=document.querySelector(`[data-msg="${i}"]`).value.trim();m.track=document.querySelector(`[data-mst="${i}"]`).value});MSD.sort((a,b)=>(a.track>b.track?1:a.track<b.track?-1:0)||a.pts-b.pts)}
@@ -1046,6 +1058,22 @@ async function viewSub(id){const x=S.subs.find(y=>y.id===id),t=S.tasks.find(y=>y
  $('#v-ok').onclick=async()=>{const note=$('#v-note').value.trim();if(!(await act(()=>put('sb',id,{...x,status:'ok',note,rv:Date.now()}))))return;
   await award(x.sid,Number(t.points)||0,'scratch','Bài Scratch đạt: '+t.title+(note?' – '+note:''),s=>{if(t.course&&t.lesson!==''&&t.lesson!=null&&s.learning.some(l=>l.c===t.course)){const i=Number(t.lesson);s.prog[t.course]={...(s.prog[t.course]||{}),[i]:{...(s.prog[t.course]||{})[i],d:Date.now(),st:(s.prog[t.course]||{})[i]?.st||5,n:note||'Hoàn thành bài Scratch: '+t.title}};const l=s.learning.find(y=>y.c===t.course);l.att=presentN(s.prog[t.course])}},true);close()}}
 
+
+/* ---------- Bố cục quản trị ---------- */
+const ANAV=[['Tổng quan',[['tq','Tổng quan']]],['Học sinh',[['hs','Danh sách học sinh'],['diem','Cộng điểm & điểm danh']]],['Học tập',[['kh','Khóa học'],['sbbt','Bài tập Scratch'],['sbcho','Bài Scratch chờ duyệt']]],
+ ['Tài chính',[['don','Đơn đăng ký'],['chot','Chốt học phí']]],['Hành trình & quà',[['qua','Quà chờ trao'],['chang','Các chặng & quà']]],['Cài đặt',[['tt','Thông tin trung tâm'],['tk','Tài khoản quản trị']]]];
+let AP=(()=>{try{return localStorage.getItem('ict-ap')||'tq'}catch(e){return 'tq'}})();
+function adminCounts(){const ms=MS();return{don:S.regs.filter(r=>!r.cancel&&(!r.seated||!r.paid)).length,sbcho:arr(S.subs).filter(x=>x.status==='cho').length,
+ qua:S.students.reduce((a,s)=>a+Object.values(s.rewards||{}).filter(r=>r.st==='cho').length,0),chot:S.regs.filter(r=>r.paid&&r.seated&&!r.cancel&&!isOld(r)&&!r.invoice&&learned(r)>=3).length,
+ hs:S.students.filter(s=>!s.learning.length&&!s.sample).length}}
+function paneOk(id){const el=document.querySelector(`#apanes [data-pane="${id}"]`);return !!el&&(!el.dataset.need||can(el.dataset.need))}
+function layoutAdmin(){if(!paneOk(AP))AP='tq';const C=adminCounts();
+ $('#anav').innerHTML=ANAV.map(([g,items])=>{const ok=items.filter(x=>paneOk(x[0]));return ok.length?`<div class="g">${esc(g)}</div>`+ok.map(([id,n])=>`<button type="button" class="${AP===id?'on':''}" data-ap="${id}"><span>${esc(n)}</span>${C[id]&&id!=='hs'?`<span class="n">${C[id]}</span>`:''}</button>`).join(''):''}).join('');
+ document.querySelectorAll('#apanes [data-pane]').forEach(el=>{const allowed=!el.dataset.need||can(el.dataset.need);el.hidden=!allowed||el.dataset.pane!==AP||(el.id==='aseed'&&(S.courses.length>0||!can('full')))});
+ const todo=[['don','đơn đăng ký cần xử lý','Đóng tiền, xếp lớp'],['sbbt'&&'sbcho','bài Scratch chờ duyệt','Xem bài và chấm điểm'],['chot','đơn đủ 3 buổi cần chốt học phí','Xuất hóa đơn hoặc hoàn tiền'],['qua','phần quà chờ trao','Học sinh đã đổi quà'],['hs','học sinh chưa xếp khóa','Mở danh sách để xếp lớp']].filter(x=>paneOk(x[0]));
+ const on=$('#anav .on');if(on&&getComputedStyle($('#anav')).flexDirection==='row')$('#anav').scrollLeft=on.offsetLeft-40;
+ $('#atodo').innerHTML=todo.map(([id,n,d])=>`<button type="button" class="card todo ${C[id]?'hot':''}" data-ap="${id}"><b>${C[id]||0}</b><span><span style="font-weight:700">${esc(n)}</span><br><span class="small muted">${esc(d)}</span></span></button>`).join('')}
+
 /* ---------- Khung chung ---------- */
 const VIEWS=['bang-vang','hanh-trinh','lap-trinh','tro-choi','dang-ky','hoc-phi','theo-doi','khoa-hoc','quan-tri'];
 const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'bang-vang';
@@ -1078,6 +1106,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('select'))return
  if(d.mv){moveModal(d.sid,d.cid,d.mv);return}
  if(d.att2){setAttend(d.sid,d.cid,Number(d.li),d.att2==='a');return}
  if(d.ev2!==undefined){if(!$('#aw-st').querySelector(`option[value="${d.sid}"]`))return;$('#aw-st').value=d.sid;evalLesson(d.sid,d.cid,Number(d.ev2));return}
+ if(d.ap){AP=d.ap;try{localStorage.setItem('ict-ap',AP)}catch(er){}if(AP==='hs'&&t.classList.contains('todo')){$('#as-c').value='_none';renderStuTable()}layoutAdmin();$('#v-quan-tri').scrollIntoView({behavior:'smooth'});return}
  if(d.asedit){editTask(d.asedit);return}if(t.id==='a-addas'){editTask(null);return}if(d.sbview){viewSub(d.sbview);return}
  if(d.redit){editReg(d.redit);return}if(t.id==='a-addrg'){editReg(null);return}
  if(d.adedit){editAdmin(d.adedit);return}if(t.id==='a-addad'){editAdmin(null);return}
@@ -1124,7 +1153,7 @@ $('#pform').addEventListener('submit',async e=>{e.preventDefault();const q=$('#p
 $('#tform').addEventListener('submit',async e=>{e.preventDefault();const p=ph($('#tphone').value);if(p.length<9){toast('Số điện thoại chưa đúng.');return}
  try{const d=await api('family',{phone:p});TQ=p;TR={students:arr(d.students).map(fixSt),regs:arr(d.regs).map(fixRg).sort((a,b)=>b.at-a.at)};renderTrack()}catch(er){toast(er.message)}});
 $('#alogin').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#apw').value;if(!pw)return;PW=pw;PU=$('#auser').value.trim().toLowerCase();
- try{const r=await api('login',{pw});admin=true;ROLE=r.role;ANAME=r.name;try{sessionStorage.setItem('ict-pw',pw);sessionStorage.setItem('ict-pu',PU)}catch(er){}$('#apw').value='';await refresh();toast('Xin chào '+(ANAME||'quản trị')+' ('+(ROLES[ROLE]||ROLE)+')')}catch(er){PW='';PU='';toast(er.message)}});
+ try{const r=await api('login',{pw});admin=true;ROLE=r.role;ANAME=r.name;try{sessionStorage.setItem('ict-pw',pw);sessionStorage.setItem('ict-pu',PU)}catch(er){}$('#apw').value='';await refresh();toast('Xin chào '+[ANAME,ROLES[ROLE]||ROLE].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' – '))}catch(er){PW='';PU='';toast(er.message)}});
 $('#aw-sk').innerHTML='<option value="">Không gắn kỹ năng</option>'+Object.entries(SK).map(([k,s])=>`<option value="${k}">${esc(s.n)}</option>`).join('');
 $('#aw-pre').innerHTML=PRE.map(p=>`<button type="button" class="chip" data-pre="${p[0]}" data-pn="${esc(p[1])}">${p[0]>0?'+':''}${p[0]} ${esc(p[1])}</button>`).join('');
 $('#s-bank').innerHTML='<option value="">Chọn ngân hàng</option>'+BANKS.map(b=>`<option value="${b[0]}">${b[1]}</option>`).join('');
