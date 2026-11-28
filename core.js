@@ -67,7 +67,7 @@
   function pubCenter(c) {
     c = c || {};
     const ms = Array.isArray(c.milestones) && c.milestones.some(m => TRACKS[m.track]) ? c.milestones : MILESTONES;
-    return { name: c.name || 'ICT & Coding', hot: c.hot || '', addr: c.addr || '', bin: c.bin || '', acc: c.acc || '', accName: c.accName || '',
+    return { name: c.name || 'ICT & Coding', hot: c.hot || '', addr: c.addr || '', bin: c.bin || '', acc: c.acc || '', accName: c.accName || '', sampleAt: Number(c.sampleAt) || 0,
       milestones: ms.slice(0, 40).map((m, i) => ({ id: icon(m.id) || 'm' + (i + 1), track: TRACKS[m.track] ? m.track : 'code', pts: Math.max(0, Number(m.pts) || 0), name: str(m.name, 60), gift: str(m.gift, 80) }))
         .sort((a, b) => a.pts - b.pts) };
   }
@@ -105,7 +105,7 @@
         const r = {
           id: uid(), code: c, phone: p, parent: str(b.parent, 60), sid: known ? known.id : null, student, courses: ids,
           shifts: Object.fromEntries(ids.map(id => [id, icon((b.shifts || {})[id])]).filter(x => x[1])),
-          amount: ids.reduce((a, id) => a + (Number(co[id].fee) || 0), 0), paid: false, seated: false, cancel: false, at: Date.now(),
+          amount: ids.reduce((a, id) => a + (Number(co[id].fee) || 0), 0), paid: false, seated: false, cancel: false, at: Date.now(), sample: !!(admin && b.sample),
         };
         await store.put('rg', r.id, r);
         return { reg: r };
@@ -150,7 +150,7 @@
         if (data.length > MAXSB) throw E(413, 'Dự án quá lớn (trên 700 KB). Bé xóa bớt âm thanh hoặc hình ảnh lớn rồi nộp lại nhé.');
         const id = (s.id + '__' + a.id).replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 80); const old = sb[id] || {};
         if (old.status === 'ok') throw E(400, 'Bài này đã được giáo viên duyệt đạt.');
-        const rec = { sid: s.id, aid: a.id, name: s.name, title: a.title, at: Date.now(), status: 'cho', note: old.note || '', tries: (old.tries || 0) + 1, size: data.length };
+        const rec = { sid: s.id, aid: a.id, name: s.name, title: a.title, at: Date.now(), status: 'cho', note: old.note || '', tries: (old.tries || 0) + 1, size: data.length, sample: !!(admin && b.sample) };
         await store.setBlob('sb:' + id, data); await store.put('sb', id, rec);
         return { sub: { ...rec, id } };
       }
@@ -171,7 +171,7 @@
         const todayCount = vals(up).filter(x => x.sid === s.id && x.day === today && x.bonus).length;
         const skill = SKILLS.includes(b.skill) ? b.skill : '';
         const bonus = todayCount < 3 ? 5 : 0;
-        const rec = { sid: s.id, name: s.name, title: str(b.title, 120) || str(b.fname, 120), fname: str(b.fname, 120), mime: str(b.mime, 80), size: Number(b.size) || 0, skill, parts, at: Date.now(), day: today, status: 'cho', score: 0, note: '', bonus };
+        const rec = { sid: s.id, name: s.name, title: str(b.title, 120) || str(b.fname, 120), fname: str(b.fname, 120), mime: str(b.mime, 80), size: Number(b.size) || 0, skill, parts, at: Date.now(), day: today, status: 'cho', score: 0, note: '', bonus, sample: !!(admin && b.sample) };
         await store.put('up', id, rec);
         if (bonus) {
           s.points = (Number(s.points) || 0) + bonus; s.skills = s.skills || {}; if (skill) s.skills[skill] = (Number(s.skills[skill]) || 0) + bonus;
@@ -220,6 +220,23 @@
         if (b.kind === 'up') { const u = (await store.all('up'))[String(b.id)]; for (let i = 0; i < ((u && u.parts) || MAXPARTS); i++) await store.delBlob('up:' + String(b.id) + ':' + i); }
         if (!KINDS.includes(b.kind)) throw E(400, 'Dữ liệu không hợp lệ.');
         await store.del(b.kind, String(b.id)); return { ok: true };
+      case 'backup': {
+        if (!full) deny();
+        const st = await store.all('st'); await store.setBlob('bk:students', JSON.stringify(st));
+        const c = await store.center(); await store.setCenter({ ...pubCenter(c), sampleAt: Date.now() }); return { ok: true, n: Object.keys(st).length };
+      }
+      case 'restore': {
+        if (!full) deny();
+        const raw = await store.getBlob('bk:students'); if (!raw) throw E(404, 'Không có bản sao lưu.');
+        const bk = JSON.parse(raw); const st = await store.all('st'); let n = 0;
+        for (const [id, cur] of Object.entries(st)) {
+          const old = bk[id]; const keep = b.keepLearning !== false ? cur.learning : (old ? old.learning : []);
+          const nx = old ? { ...cur, points: old.points || 0, skills: old.skills || {}, prog: old.prog || {}, log: old.log || [], rewards: old.rewards || {}, learning: keep } : { ...cur, points: 0, skills: {}, prog: {}, log: [], rewards: {}, learning: keep };
+          await store.put('st', id, nx); n++;
+        }
+        for (const k of ['sb', 'up', 'rg']) { const all = await store.all(k); for (const [id, r] of Object.entries(all)) if (r.sample) { await store.del(k, id); if (k !== 'rg') for (let i = 0; i < MAXPARTS; i++) await store.delBlob(k + ':' + id + (k === 'up' ? ':' + i : '')); } }
+        const c = await store.center(); await store.setCenter({ ...pubCenter(c), sampleAt: 0 }); return { ok: true, n };
+      }
       case 'starter': {
         if (!can.as.includes(role)) deny();
         const id = String(b.aid || ''); const as = await store.all('as'); if (!as[id]) throw E(404, 'Bài tập không tồn tại.');

@@ -421,6 +421,7 @@ nav .sep{flex:none;width:2px;height:26px;background:var(--line);border-radius:2p
    <div class="row"><div><label for="s-bank">Ngân hàng</label><select id="s-bank"></select></div><div><label for="s-acc">Số tài khoản</label><input id="s-acc" inputmode="numeric"></div></div>
    <label for="s-accn">Tên chủ tài khoản (không dấu)</label><input id="s-accn" placeholder="NGUYEN THI HOANG PHUONG">
    <div class="flex" style="margin-top:14px"><button class="btn" id="s-save" type="button">Lưu thông tin</button><button class="btn o" id="s-sample" type="button">Xóa học sinh mẫu</button></div>
+   <div class="note" id="s-restore" hidden style="margin-top:16px"><b>Đang có dữ liệu mẫu thử nghiệm</b> (tạo lúc <span id="s-rat"></span>): điểm, điểm danh, nhận xét, bài nộp và đơn mẫu. Khi kiểm tra xong, bấm nút dưới để đưa điểm và điểm danh của học sinh về như trước; các lớp Level đã xếp vẫn giữ nguyên.<div style="margin-top:10px"><button class="btn p" id="s-rst" type="button">Xóa dữ liệu mẫu, khôi phục như trước</button></div></div>
   </div>
  </div></div></div>
 </div></section>
@@ -839,7 +840,7 @@ function renderAdmin(){$('#alogin').hidden=admin;$('#adm').hidden=!admin;$('#a-o
  renderStuTable();
  $('#acou').innerHTML=S.courses.length?`<table class="stack"><thead><tr><th>Khóa học</th><th>Kỹ năng</th><th class="r">Buổi</th><th>Độ tuổi</th><th class="r">Học phí</th><th></th></tr></thead><tbody>${[...S.courses].sort((a,b)=>(a.ord||0)-(b.ord||0)).map(c=>`<tr><td><b>${esc(c.name)}</b>${c.archived?' <span class="tag b">đã kết thúc</span>':''}${c.sched?`<br><span class="small muted">${esc(c.sched)}</span>`:''}${shiftsOf(c).length?`<br><span class="small muted">${shiftsOf(c).map(x=>esc(x.name)+(x.sched?': '+esc(x.sched):'')).join(' · ')}</span>`:''}</td><td>${c.skill?chip(c.skill):'—'}</td><td class="r">${esc(c.sessions||'—')}</td><td>${c.ageMin?esc(c.ageMin)+'–'+esc(c.ageMax):'—'}</td><td class="r">${c.fee?vnd(c.fee):'—'}</td><td><button class="btn s o" data-eco="${esc(c.id)}">Sửa</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có khóa học.</div>';
  const c=S.center,cv=JSON.stringify(c);if(centerShown!==cv){centerShown=cv;$('#s-name').value=c.name||'';$('#s-hot').value=c.hot||'';$('#s-addr').value=c.addr||'';$('#s-bank').value=c.bin||'';$('#s-acc').value=c.acc||'';$('#s-accn').value=c.accName||''}
- $('#s-sample').hidden=!S.students.some(s=>s.sample);layoutAdmin()}
+ $('#s-sample').hidden=!S.students.some(s=>s.sample);$('#s-restore').hidden=!S.center.sampleAt;if(S.center.sampleAt)$('#s-rat').textContent=new Date(S.center.sampleAt).toLocaleString('vi-VN');layoutAdmin()}
 let MSD=null;
 function renderMsEdit(){if(!MSD)MSD=clone(MS());$('#msedit').innerHTML=`<table><thead><tr><th>Lộ trình</th><th>Điểm</th><th>Tên huy chương</th><th>Quà</th><th></th></tr></thead><tbody>${MSD.map((m,i)=>`<tr><td style="width:150px"><select data-mst="${i}">${Object.entries(TR_).map(([k,v])=>`<option value="${k}" ${m.track===k?'selected':''}>${esc(v.name)}</option>`).join('')}</select></td><td style="width:110px"><input type="number" data-msp="${i}" value="${esc(m.pts)}"></td><td><input data-msn="${i}" value="${esc(m.name)}"></td><td><input data-msg="${i}" value="${esc(m.gift)}"></td><td><button class="btn s o" data-msdel="${i}" type="button">Xóa</button></td></tr>`).join('')}</tbody></table>`}
 function readMsEdit(){MSD.forEach((m,i)=>{m.pts=Number(document.querySelector(`[data-msp="${i}"]`).value)||0;m.name=document.querySelector(`[data-msn="${i}"]`).value.trim();m.gift=document.querySelector(`[data-msg="${i}"]`).value.trim();m.track=document.querySelector(`[data-mst="${i}"]`).value});MSD.sort((a,b)=>(a.track>b.track?1:a.track<b.track?-1:0)||a.pts-b.pts)}
@@ -1236,6 +1237,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('select'))return
   if(d.att!==undefined)award(s.id,5,co?.skill,'Chuyên cần – '+cname(l.c)+` (buổi ${(l.att||0)+1})`,x=>{x.learning[i].att=Math.min(x.learning[i].total,(x.learning[i].att||0)+1)});
   else award(s.id,50,co?.skill,'Hoàn thành khóa '+cname(l.c),x=>{x.done=[...new Set([...x.done,l.c])];x.learning.splice(i,1)});return}
  if(t.id==='aw-go'){const sid=$('#aw-st').value,pts=Number($('#aw-pts').value);if(!sid||!pts){toast('Chọn học sinh và số điểm.');return}award(sid,pts,$('#aw-sk').value,$('#aw-note').value.trim());$('#aw-note').value='';return}
+ if(t.id==='s-rst'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Bấm lần nữa để xác nhận khôi phục';return}act(()=>api('restore',{keepLearning:true}),'Đã xóa dữ liệu mẫu và khôi phục điểm như trước');t.dataset.ok='';return}
  if(t.id==='a-addst'){editStudent(null);return}if(t.id==='a-addco'){editCourse(null);return}
  if(t.id==='a-seed'||t.id==='a-seed2'){act(()=>api('seed',{samples:t.id==='a-seed2'}),'Đã tạo dữ liệu mẫu');return}
  if(t.id==='a-out'){logout();return}
