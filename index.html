@@ -210,6 +210,38 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
 .todo{display:flex;gap:12px;align-items:center;cursor:pointer;border-color:transparent;box-shadow:0 5px 0 var(--shadow);text-align:left;font:inherit;color:var(--ink);width:100%}
 .todo b{font:800 30px "Baloo 2";color:var(--deep);min-width:44px;text-align:center}.todo.hot b{color:#d9466a}
 @media(max-width:860px){.admgrid{grid-template-columns:minmax(0,1fr)}.anav{position:sticky;top:60px;z-index:5;flex-direction:row;overflow-x:auto;max-height:none;padding:8px}.anav .g{display:none}.anav button{flex:none;white-space:nowrap}}
+
+/* điểm nhấn thu hút học sinh */
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,140,74,.55)}50%{box-shadow:0 0 0 10px rgba(255,140,74,0)}}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.92)}}
+@keyframes tap{0%,100%{transform:translate(0,-50%) rotate(-8deg)}50%{transform:translate(-10px,-50%) rotate(-8deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.pulse{animation:glow 1.6s infinite}
+.cta{position:relative;display:inline-flex;align-items:center;margin-right:58px}
+.cta .hand{position:absolute;left:calc(100% + 4px);top:50%;width:52px;height:52px;animation:tap 1s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(36,86,76,.25))}
+.newb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#ff5c8a;color:#fff;font:800 10.5px "Be Vietnam Pro",sans-serif;animation:blink 1.1s infinite;vertical-align:middle}
+nav a.t.kid{color:var(--ink);font-weight:700}
+nav a.t.k1{background:#FFE3D6}nav a.t.k2{background:#E8E3FA}nav a.t.k3{background:#FFF2C9}nav a.t.k4{background:#FCE3E9}
+nav a.t.kid.on{background:var(--deep);color:var(--on)}
+nav .sep{flex:none;width:2px;height:26px;background:var(--line);border-radius:2px;margin:0 6px}
+.kidcta{display:flex;flex-wrap:wrap;gap:14px 10px;margin-top:22px}
+.kbtn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:20px;padding:12px 18px;font:800 18px "Baloo 2",sans-serif;cursor:pointer;color:#24564C;text-decoration:none;box-shadow:0 6px 0 rgba(36,86,76,.18);transition:transform .15s}
+.kbtn:hover{transform:translateY(-3px)}.kbtn svg{width:30px;height:30px}
+.kbtn.c1{background:#FFE3D6}.kbtn.c2{background:#E8E3FA}.kbtn.c3{background:#FFF2C9}
+.pod.p1 .pmedal{animation:wiggle 1.8s ease-in-out infinite}
+.pod.p1::after{content:"";position:absolute;inset:0;border-radius:30px;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:200% 100%;animation:shine 3s linear infinite;pointer-events:none}
+.tag.blink{animation:blink 1.1s infinite}
+.btn.go{background:linear-gradient(135deg,#ff8c4a,#ff5c8a);color:#fff}
+/* phân cấp menu quản trị */
+.anav .g{display:flex;align-items:center;gap:8px;font:800 15px "Baloo 2",sans-serif;color:var(--ink);margin:14px 6px 4px;padding:6px 8px;border-radius:12px;background:var(--soft)}
+.anav .g i{width:12px;height:12px;border-radius:4px;flex:none}
+.anav button.sub{margin-left:14px;padding-left:12px;border-left:3px solid var(--line);border-radius:0 12px 12px 0;font-size:14px}
+.anav button.sub.on{border-left-color:var(--deep)}
+.anav .n{animation:blink 1.2s infinite}
+.todo.hot{animation:glow 1.8s infinite}
+@media(prefers-reduced-motion:reduce){.pulse,.cta .hand,.newb,.pod.p1 .pmedal,.pod.p1::after,.tag.blink,.anav .n,.todo.hot{animation:none!important}}
+@media(max-width:860px){.anav button.sub{margin-left:0;border-left:0;border-radius:12px}}
 @media(max-width:760px){.track,.qr{grid-template-columns:minmax(0,1fr)}.qr .code{max-width:240px;margin:0 auto;width:100%}}
 @media(max-width:600px){.podium{grid-template-columns:minmax(0,1fr);gap:26px}.pod.p1{order:1}.pod.p2{order:2}.pod.p3{order:3}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
@@ -221,10 +253,11 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
 <div id="banner"></div>
 <nav><div class="wrap">
  <a class="logo" href="#bang-vang"><i>&lt;/&gt;</i><span id="cname">ICT & Coding</span></a>
- <a class="t" href="#bang-vang">Bảng vàng</a>
- <a class="t" href="#hanh-trinh">Hành trình</a>
- <a class="t" href="#lap-trinh">Lập trình</a>
- <a class="t" href="#tro-choi">Trò chơi</a>
+ <a class="t kid k3" href="#bang-vang">Bảng vàng</a>
+ <a class="t kid k1" href="#hanh-trinh">Hành trình</a>
+ <a class="t kid k2" href="#lap-trinh">Lập trình<span class="newb">Mới</span></a>
+ <a class="t kid k4" href="#tro-choi">Trò chơi<span class="newb">Vui</span></a>
+ <span class="sep" aria-hidden="true"></span>
  <a class="t" href="#dang-ky">Đăng ký học</a>
  <a class="t" href="#hoc-phi">Học phí & QR</a>
  <a class="t" href="#theo-doi">Theo dõi con</a>
@@ -244,6 +277,9 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
   <div class="wrap">
    <h1>Bảng vàng tài năng</h1>
    <p>Mỗi bài làm tốt, mỗi sản phẩm sáng tạo và mỗi buổi chuyên cần đều được cộng điểm. Tích điểm để thăng hạng từ Tân binh đến Huyền thoại!</p>
+   <div class="kidcta"><span class="cta"><a class="kbtn c2 pulse" href="#lap-trinh"><svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="18" rx="4" fill="#8c78e0"/><path d="M12 12l-4 3 4 3M20 12l4 3-4 3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="11" y="25" width="10" height="3" rx="1.5" fill="#8c78e0"/></svg>Làm bài Scratch</a><span class="hand" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="48" y="20" width="12" height="28" rx="3" fill="#fff" stroke="#24564C" stroke-width="2.5"/><rect x="24" y="18" width="28" height="32" rx="11" fill="#ffd9b0" stroke="#24564C" stroke-width="2.5"/><rect x="3" y="22" width="34" height="11" rx="5.5" fill="#ffd9b0" stroke="#24564C" stroke-width="2.5"/><path d="M30 38h14M30 44h12" stroke="#24564C" stroke-width="2" stroke-linecap="round"/><ellipse cx="38" cy="16" rx="7" ry="5" fill="#ffd9b0" stroke="#24564C" stroke-width="2.5"/></svg></span></span>
+    <a class="kbtn c1" href="#hanh-trinh"><svg viewBox="0 0 32 32"><circle cx="16" cy="18" r="10" fill="#ff8c4a"/><path d="M11 3h4l2 8-4 2zM21 3h-4l-2 8 4 2z" fill="#2F8F7A"/><text x="16" y="22" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="11" fill="#fff">1</text></svg>Xem hành trình</a>
+    <a class="kbtn c3" href="#tro-choi"><svg viewBox="0 0 32 32"><rect x="3" y="9" width="26" height="15" rx="7" fill="#f2b400"/><path d="M10 13v7M6.5 16.5h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="21" cy="15" r="1.8" fill="#fff"/><circle cx="24" cy="18.5" r="1.8" fill="#fff"/></svg>Chơi trò chơi</a></div>
    <div class="stats" id="hstats"></div>
    <div class="podium" id="podium"></div>
   </div>
@@ -272,7 +308,7 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
  <div id="sc-tasks" class="grid" style="margin-top:14px"></div>
  <div id="sc-work" hidden style="margin-top:18px">
   <div class="idebar"><div><b id="sc-title" style="font:700 19px 'Baloo 2'"></b><div class="small muted" id="sc-desc"></div></div>
-   <div class="flex"><span class="small" id="sc-status"></span><button class="btn s o" type="button" id="sc-reset">Bắt đầu lại</button><button class="btn s m" type="button" id="sc-mine" hidden>Mở bài đã nộp</button><button class="btn" type="button" id="sc-submit">Nộp bài</button><button class="btn s o" type="button" id="sc-close">Đóng</button></div></div>
+   <div class="flex"><span class="small" id="sc-status"></span><button class="btn s o" type="button" id="sc-reset">Bắt đầu lại</button><button class="btn s m" type="button" id="sc-mine" hidden>Mở bài đã nộp</button><button class="btn go pulse" type="button" id="sc-submit">Nộp bài</button><button class="btn s o" type="button" id="sc-close">Đóng</button></div></div>
   <div class="ide"><iframe id="sc-frame" title="Trình soạn Scratch" allow="camera; microphone; fullscreen"></iframe><div class="loading" id="sc-load">Đang mở Scratch…</div></div>
   <p class="small muted" style="margin-top:8px">Trình soạn Scratch mã nguồn mở của Scratch Foundation (giấy phép BSD-3). Thư viện nhân vật và âm thanh cần có mạng.</p>
  </div>
@@ -622,11 +658,11 @@ function renderMap(){const ms=msOf(MT),el=$('#map');$('#mtabs').innerHTML=Object
  el.innerHTML=`<svg class="road" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="${MT==='code'?'var(--lilac)':'var(--mint2)'}" stroke-width="34" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#fff" stroke-width="5" stroke-dasharray="2 16" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`
  +`<div class="node" style="left:${pts[0].x}%;top:${pts[0].y}px"><div class="start">Xuất<br>phát</div>${crowd(groups[0])}</div>`
  +ms.map((m,i)=>{const p=pts[i+1],side=p.x<50?'r':'l',who=groups[i+1];return `<div class="node" style="left:${p.x}%;top:${p.y}px">${medal(i,true,MT==='code'?0:2)}${crowd(who)}<div class="mlab ${side}"><b>${esc(m.name)}</b>${fmt(m.pts)} điểm ${esc(TR_[MT].name.toLowerCase())}<br><span class="gift">Quà: ${esc(m.gift)}</span>${who.length?`<br><span class="muted">${who.length} bạn đang ở chặng này</span>`:''}</div></div>`}).join('')}
-function medalTiles(s,canRedeem){return Object.entries(TR_).map(([t,v])=>`<div style="margin-top:10px"><b>${esc(v.name)}</b> <span class="small muted">· ${fmt(tp(s,t))} điểm · ${reachedT(s,t)}/${msOf(t).length} huy chương</span>${medalTrack(s,canRedeem,t)}</div>`).join('')}
+function medalTiles(s,canRedeem){medalTrack.h=0;return Object.entries(TR_).map(([t,v])=>`<div style="margin-top:10px"><b>${esc(v.name)}</b> <span class="small muted">· ${fmt(tp(s,t))} điểm · ${reachedT(s,t)}/${msOf(t).length} huy chương</span>${medalTrack(s,canRedeem,t)}</div>`).join('')}
 function medalTrack(s,canRedeem,t){const ms=msOf(t),rw=s.rewards||{},P=tp(s,t);
  return `<div class="medals">${ms.map((m,i)=>{const ok=P>=m.pts,r=rw[m.id];
   return `<div class="mt ${ok?'':'lock'}">${medal(i,ok,t==='code'?0:2)}<b>${esc(m.name)}</b><span class="muted">${fmt(m.pts)} điểm</span><span>Quà: ${esc(m.gift)}</span>${
-   !ok?`<span class="muted">Còn ${fmt(m.pts-P)} điểm</span>`:r?.st==='xong'?'<span class="tag g">Đã nhận quà</span>':r?'<span class="tag w">Chờ trao quà</span>':canRedeem?`<button class="btn s" type="button" data-redeem="${esc(m.id)}" data-sid="${esc(s.id)}">Đổi quà</button>`:''}</div>`}).join('')}</div>`}
+   !ok?`<span class="muted">Còn ${fmt(m.pts-P)} điểm</span>`:r?.st==='xong'?'<span class="tag g">Đã nhận quà</span>':r?'<span class="tag w">Chờ trao quà</span>':canRedeem?withHand(`<button class="btn s go pulse" type="button" data-redeem="${esc(m.id)}" data-sid="${esc(s.id)}">Đổi quà</button>`,!medalTrack.h&&(medalTrack.h=1)):''}</div>`}).join('')}</div>`}
 
 
 /* ---------- Phiếu tạm thu & hóa đơn ---------- */
@@ -930,12 +966,12 @@ const Game=(()=>{const cv=$('#gcv'),ctx=cv.getContext('2d'),W=1000,H=620;let mod
   for(let i=parts.length-1;i>=0;i--)if(parts[i].life<=0)parts.splice(i,1);for(let i=pops.length-1;i>=0;i--)if(pops[i].life<=0)pops.splice(i,1);
   hud();if(vis)raf=requestAnimationFrame(loop)}
  const over=h=>{$('#gover').innerHTML=h;$('#gover').hidden=!h};
- function menu(){run=false;const k=mode;over(`<div class="gcard"><h2>${k==='treasure'?'Thu lượm kho báu':'Cá lớn nuốt cá bé'}</h2><p>${k==='treasure'?'4 màn chơi giúp bé tập <b>nhấp chuột</b>, <b>nhấp nhanh</b>, <b>nhấp đúp</b> và <b>kéo thả</b>. Qua mỗi màn sẽ được nhận sao!':'Di chuột để điều khiển chú cá cam. Ăn cá <b>nhỏ hơn</b> để lớn lên, tránh cá <b>to hơn</b>. <b>Nhấp chuột</b> để lao thật nhanh!'}</p><p class="small">Kỷ lục trên máy này: <b>${best(k)}</b> điểm</p><button class="btn" type="button" data-gstart="1">Bắt đầu chơi</button></div>`)}
+ function menu(){run=false;const k=mode;over(`<div class="gcard"><h2>${k==='treasure'?'Thu lượm kho báu':'Cá lớn nuốt cá bé'}</h2><p>${k==='treasure'?'4 màn chơi giúp bé tập <b>nhấp chuột</b>, <b>nhấp nhanh</b>, <b>nhấp đúp</b> và <b>kéo thả</b>. Qua mỗi màn sẽ được nhận sao!':'Di chuột để điều khiển chú cá cam. Ăn cá <b>nhỏ hơn</b> để lớn lên, tránh cá <b>to hơn</b>. <b>Nhấp chuột</b> để lao thật nhanh!'}</p><p class="small">Kỷ lục trên máy này: <b>${best(k)}</b> điểm</p>${withHand('<button class="btn go pulse" type="button" data-gstart="1">Bắt đầu chơi</button>')}</div>`)}
  function begin(){if(mode==='treasure'){tStart(0);showLevel()}else{fStart();over('');run=true}}
- function showLevel(){run=false;over(`<div class="gcard"><h2>${LV[st.lv].n}</h2><p>${LV[st.lv].d}</p><p class="small">Mục tiêu: ${LV[st.lv].goal} lần trong ${LV[st.lv].time} giây</p><button class="btn" type="button" data-glv="1">Chơi ngay</button></div>`)}
+ function showLevel(){run=false;over(`<div class="gcard"><h2>${LV[st.lv].n}</h2><p>${LV[st.lv].d}</p><p class="small">Mục tiêu: ${LV[st.lv].goal} lần trong ${LV[st.lv].time} giây</p>${withHand('<button class="btn go pulse" type="button" data-glv="1">Chơi ngay</button>')}</div>`)}
  function levelDone(){SFX.win();burst(W/2,H/2,'#ffd23f',40);const sec=Math.ceil(st.time),stars=sec>LV[st.lv].time*.5?3:sec>LV[st.lv].time*.2?2:1;st.score+=sec*2;run=false;
   const lastL=st.lv===LV.length-1;if(lastL)saveBest('treasure',st.score);
-  over(`<div class="gcard"><div class="gstars">${'★'.repeat(stars)}<span style="color:#d3ece3">${'★'.repeat(3-stars)}</span></div><h2>${lastL?'Bé đã hoàn thành tất cả!':'Giỏi quá!'}</h2><p>${lastL?`Tổng điểm: <b>${st.score}</b>. Bé đã biết nhấp chuột, nhấp đúp và kéo thả rồi!`:`Thưởng thời gian +${sec*2} điểm. Sẵn sàng sang màn tiếp theo nhé!`}</p>${lastL?'<button class="btn" type="button" data-gstart="1">Chơi lại</button>':'<button class="btn" type="button" data-gnext="1">Màn tiếp theo</button>'}</div>`)}
+  over(`<div class="gcard"><div class="gstars">${'★'.repeat(stars)}<span style="color:#d3ece3">${'★'.repeat(3-stars)}</span></div><h2>${lastL?'Bé đã hoàn thành tất cả!':'Giỏi quá!'}</h2><p>${lastL?`Tổng điểm: <b>${st.score}</b>. Bé đã biết nhấp chuột, nhấp đúp và kéo thả rồi!`:`Thưởng thời gian +${sec*2} điểm. Sẵn sàng sang màn tiếp theo nhé!`}</p>${lastL?'<button class="btn" type="button" data-gstart="1">Chơi lại</button>':withHand('<button class="btn go pulse" type="button" data-gnext="1">Màn tiếp theo</button>')}</div>`)}
  function end(){run=false;SFX.bad();saveBest(st.g,st.score);over(`<div class="gcard"><h2>${st.g==='fish'?'Hết lượt rồi!':'Hết giờ rồi!'}</h2><p>Bé được <b>${st.score}</b> điểm${st.g==='treasure'?` ở ${LV[st.lv].n}`:''}. Kỷ lục: <b>${best(st.g)}</b>.</p><button class="btn" type="button" data-gretry="1">Chơi lại${st.g==='treasure'?' màn này':''}</button><button class="btn o" type="button" data-gmenu="1">Chọn trò khác</button></div>`)}
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
  cv.addEventListener('pointermove',e=>{const p=pos(e);mouse.x=p.x;mouse.y=p.y});
@@ -969,7 +1005,7 @@ const Telex=(()=>{const el=$('#tlx');let raf=0,st={k:''};
  const WORDS=['mẹ','bố','cá','bà','nhà','đi','học','sách','vở','bút','mèo','gà','hoa','cây','trường','vườn','sữa','bánh','đường','thước','chuột','màn hình','bàn phím','máy tính','con cá','Việt Nam','học giỏi','thầy cô','lớp học','bạn bè'];
  const stop=()=>{cancelAnimationFrame(raf);st.k=''};
  const best=()=>{try{return Number(localStorage.getItem('ict-game-telex'))||0}catch(e){return 0}};
- function intro(msg){stop();el.innerHTML=`<div class="tbig"><h2>${msg?esc(msg):'Gõ từ bong bóng'}</h2><p>Bong bóng chứa từ tiếng Việt nổi lên từ đáy biển. Bé gõ từ đó bằng Telex rồi nhấn <b>Enter</b> trước khi bong bóng chạm mặt nước. Để lọt 3 bong bóng là hết lượt.</p><p class="small muted">${REF}</p><p class="small">Kỷ lục trên máy này: <b>${best()}</b> điểm</p><button class="btn" type="button" data-tgo="1">Bắt đầu</button></div>`}
+ function intro(msg){stop();el.innerHTML=`<div class="tbig"><h2>${msg?esc(msg):'Gõ từ bong bóng'}</h2><p>Bong bóng chứa từ tiếng Việt nổi lên từ đáy biển. Bé gõ từ đó bằng Telex rồi nhấn <b>Enter</b> trước khi bong bóng chạm mặt nước. Để lọt 3 bong bóng là hết lượt.</p><p class="small muted">${REF}</p><p class="small">Kỷ lục trên máy này: <b>${best()}</b> điểm</p>${withHand('<button class="btn go pulse" type="button" data-tgo="1">Bắt đầu</button>')}</div>`}
  function start(){stop();st={k:'tu',bub:[],score:0,lives:3,spawn:.3,last:performance.now(),lvl:1,done:0};
   el.innerHTML=`<div class="bar2"><span class="pill" id="tx-info"></span><span class="small" style="color:#fff;font-weight:600">${REF}</span></div><div class="sea" id="sea"></div><div class="tbig" style="margin-top:12px;padding:14px"><input id="tx-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ rồi nhấn Enter" aria-label="Gõ từ"><div class="tfb" id="tx-fb"></div></div>`;
   setTimeout(()=>$('#tx-in')?.focus(),30);raf=requestAnimationFrame(loop)}
@@ -989,6 +1025,10 @@ const Telex=(()=>{const el=$('#tlx');let raf=0,st={k:''};
 window.TelexRef=Telex;
 
 
+
+const HAND_SVG=`<svg viewBox="0 0 64 64"><rect x="48" y="20" width="12" height="28" rx="3" fill="#fff" stroke="#24564C" stroke-width="2.5"/><rect x="24" y="18" width="28" height="32" rx="11" fill="#ffd9b0" stroke="#24564C" stroke-width="2.5"/><rect x="3" y="22" width="34" height="11" rx="5.5" fill="#ffd9b0" stroke="#24564C" stroke-width="2.5"/><path d="M30 38h14M30 44h12" stroke="#24564C" stroke-width="2" stroke-linecap="round"/><ellipse cx="38" cy="16" rx="7" ry="5" fill="#ffd9b0" stroke="#24564C" stroke-width="2.5"/></svg>`;
+const withHand=(html,on=true)=>on?`<span class="cta">${html}<span class="hand" aria-hidden="true">${HAND_SVG}</span></span>`:html;
+
 /* ---------- Phòng lập trình Scratch ---------- */
 const SC=(()=>{let who=null,tasks=[],subs=[],cur=null,mode='task';
  try{who=JSON.parse(localStorage.getItem('ict-scratch-who')||'null')}catch(e){}
@@ -1000,14 +1040,14 @@ const SC=(()=>{let who=null,tasks=[],subs=[],cur=null,mode='task';
  let BLANK=null;
  async function ensureFrame(frame,loadEl){if(!frame.src){frame.src='/scratch/index.html?locale=vi'}try{const vm=await getVM(frame);if(!BLANK){await new Promise(r=>setTimeout(r,600));BLANK=await (await vm.saveProjectSb3()).arrayBuffer()}if(loadEl)loadEl.hidden=true;return vm}catch(e){if(loadEl)loadEl.textContent=e.message;throw e}}
  function renderWho(){const el=$('#sc-who');
-  if(!who){el.innerHTML=`<form class="row" id="sc-f" autocomplete="off"><div><label for="sc-ph" style="margin-top:0">Số điện thoại phụ huynh</label><input id="sc-ph" inputmode="tel" placeholder="VD: 0905 123 456"></div><div style="flex:0 0 auto"><button class="btn" type="submit">Vào phòng học</button></div></form><div id="sc-kids" class="flex" style="margin-top:10px"></div><p class="small muted" style="margin:10px 0 0">Muốn sáng tạo tự do không cần đăng nhập? <button class="btn s o" type="button" data-scfree="1">Mở Scratch tự do</button></p>`;
+  if(!who){el.innerHTML=`<form class="row" id="sc-f" autocomplete="off"><div><label for="sc-ph" style="margin-top:0">Số điện thoại phụ huynh</label><input id="sc-ph" inputmode="tel" placeholder="VD: 0905 123 456"></div><div style="flex:0 0 auto">${withHand('<button class="btn go pulse" type="submit">Vào phòng học</button>')}</div></form><div id="sc-kids" class="flex" style="margin-top:10px"></div><p class="small muted" style="margin:10px 0 0">Muốn sáng tạo tự do không cần đăng nhập? <button class="btn s o" type="button" data-scfree="1">Mở Scratch tự do</button></p>`;
    $('#sc-f').onsubmit=async e=>{e.preventDefault();const p=ph($('#sc-ph').value);if(p.length<9){toast('Số điện thoại chưa đúng.');return}try{const d=await api('family',{phone:p});const ks=arr(d.students);if(!ks.length){$('#sc-kids').innerHTML='<span class="muted">Chưa có học sinh nào với số này.</span>';return}
     $('#sc-kids').innerHTML=ks.map(k=>`<button type="button" class="kid" data-sckid="${esc(k.id)}" data-scname="${esc(k.nick||k.name)}" data-scphone="${esc(p)}">${av(fixSt(k))}<b>${esc(k.nick||k.name)}</b></button>`).join('')}catch(er){toast(er.message)}};return}
   const st=S.students.find(x=>x.id===who.sid)||{name:who.name,points:0,skills:{}};
   el.innerHTML=`<div class="who">${av(st,'',56)}<div><b style="font:700 20px 'Baloo 2'">Chào ${esc(who.name)}!</b><div class="small muted">Điểm lập trình: <b>${fmt(tp(st,'code'))}</b> · ${reachedT(st,'code')}/${msOf('code').length} huy chương lập trình</div></div><span style="flex:1"></span><button class="btn s o" type="button" data-scfree="1">Sáng tạo tự do</button><button class="btn s o" type="button" data-scout="1">Đổi học sinh</button></div>`}
- const stTag=sb=>!sb?'<span class="tag b">Chưa nộp</span>':sb.status==='ok'?'<span class="tag g">Đạt</span>':sb.status==='sua'?'<span class="tag r">Cần sửa</span>':'<span class="tag w">Chờ thầy cô duyệt</span>';
+ const stTag=sb=>!sb?'<span class="tag b">Chưa nộp</span>':sb.status==='ok'?'<span class="tag g">Đạt</span>':sb.status==='sua'?'<span class="tag r blink">Cần sửa</span>':'<span class="tag w">Chờ thầy cô duyệt</span>';
  function renderTasks(){const el=$('#sc-tasks');if(!who){el.innerHTML='';return}
-  el.innerHTML=tasks.length?tasks.sort((a,b)=>(a.ord||0)-(b.ord||0)).map(t=>{const sb=subs.find(x=>x.aid===t.id);return `<article class="card task"><div class="flex" style="justify-content:space-between"><span class="tag">+${esc(t.points||0)} điểm</span>${stTag(sb)}</div><h3>${esc(t.title)}</h3><div class="small muted">${esc(t.desc||'')}</div>${sb?.note?`<div class="small"><b>Thầy cô nhắn:</b> ${esc(sb.note)}</div>`:''}<button class="btn s" type="button" data-sctask="${esc(t.id)}" style="margin-top:auto">${sb?.status==='ok'?'Xem lại':sb?'Làm tiếp':'Làm bài'}</button></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Chưa có bài tập Scratch nào. Bé có thể bấm "Sáng tạo tự do".</div>'}
+  let handed=false;el.innerHTML=tasks.length?tasks.sort((a,b)=>(a.ord||0)-(b.ord||0)).map(t=>{const sb=subs.find(x=>x.aid===t.id);const hot=!handed&&(!sb||sb.status==='sua');if(hot)handed=true;return `<article class="card task"><div class="flex" style="justify-content:space-between"><span class="tag">+${esc(t.points||0)} điểm</span>${stTag(sb)}</div><h3>${esc(t.title)}</h3><div class="small muted">${esc(t.desc||'')}</div>${sb?.note?`<div class="small"><b>Thầy cô nhắn:</b> ${esc(sb.note)}</div>`:''}<div style="margin-top:auto">${withHand(`<button class="btn s ${hot?'go pulse':''}" type="button" data-sctask="${esc(t.id)}">${sb?.status==='ok'?'Xem lại':sb?.status==='sua'?'Sửa bài':sb?'Làm tiếp':'Làm bài'}</button>`,hot)}</div></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Chưa có bài tập Scratch nào. Bé có thể bấm "Sáng tạo tự do".</div>'}
  async function load(){try{tasks=arr((await api('tasks')).tasks);if(who){subs=arr((await api('mysubs',{phone:who.phone,sid:who.sid})).subs)}}catch(e){if(e.status===404){who=null;saveWho()}}renderWho();renderTasks()}
  async function open(task,free){cur=task;mode=free?'free':'task';$('#sc-work').hidden=false;$('#sc-title').textContent=free?'Sáng tạo tự do':task.title;$('#sc-desc').textContent=free?'Bài này không nộp. Muốn giữ lại, vào Tập tin > Lưu về máy tính.':(task.desc||'');
   const sb=!free&&subs.find(x=>x.aid===task.id);$('#sc-submit').hidden=free||sb?.status==='ok';$('#sc-mine').hidden=!sb;$('#sc-status').innerHTML=free?'':stTag(sb);
@@ -1068,7 +1108,7 @@ function adminCounts(){const ms=MS();return{don:S.regs.filter(r=>!r.cancel&&(!r.
  hs:S.students.filter(s=>!s.learning.length&&!s.sample).length}}
 function paneOk(id){const el=document.querySelector(`#apanes [data-pane="${id}"]`);return !!el&&(!el.dataset.need||can(el.dataset.need))}
 function layoutAdmin(){if(!paneOk(AP))AP='tq';const C=adminCounts();
- $('#anav').innerHTML=ANAV.map(([g,items])=>{const ok=items.filter(x=>paneOk(x[0]));return ok.length?`<div class="g">${esc(g)}</div>`+ok.map(([id,n])=>`<button type="button" class="${AP===id?'on':''}" data-ap="${id}"><span>${esc(n)}</span>${C[id]&&id!=='hs'?`<span class="n">${C[id]}</span>`:''}</button>`).join(''):''}).join('');
+ const GC=['#2F8F7A','#4f86ea','#8c78e0','#f0a030','#ff6f9c','#7f97ad'];$('#anav').innerHTML=ANAV.map(([g,items],gi)=>{const ok=items.filter(x=>paneOk(x[0]));return ok.length?(items.length>1?`<div class="g"><i style="background:${GC[gi]}"></i>${esc(g)}</div>`:'')+ok.map(([id,n])=>`<button type="button" class="${items.length>1?'sub ':''}${AP===id?'on':''}" data-ap="${id}"><span>${esc(n)}</span>${C[id]&&id!=='hs'?`<span class="n">${C[id]}</span>`:''}</button>`).join(''):''}).join('');
  document.querySelectorAll('#apanes [data-pane]').forEach(el=>{const allowed=!el.dataset.need||can(el.dataset.need);el.hidden=!allowed||el.dataset.pane!==AP||(el.id==='aseed'&&(S.courses.length>0||!can('full')))});
  const todo=[['don','đơn đăng ký cần xử lý','Đóng tiền, xếp lớp'],['sbbt'&&'sbcho','bài Scratch chờ duyệt','Xem bài và chấm điểm'],['chot','đơn đủ 3 buổi cần chốt học phí','Xuất hóa đơn hoặc hoàn tiền'],['qua','phần quà chờ trao','Học sinh đã đổi quà'],['hs','học sinh chưa xếp khóa','Mở danh sách để xếp lớp']].filter(x=>paneOk(x[0]));
  const on=$('#anav .on');if(on&&getComputedStyle($('#anav')).flexDirection==='row')$('#anav').scrollLeft=on.offsetLeft-40;
