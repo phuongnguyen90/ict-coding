@@ -95,6 +95,7 @@
         let c = code(); while (vals(rg).some(r => r.code === c)) c = code();
         const r = {
           id: uid(), code: c, phone: p, parent: str(b.parent, 60), sid: known ? known.id : null, student, courses: ids,
+          shifts: Object.fromEntries(ids.map(id => [id, icon((b.shifts || {})[id])]).filter(x => x[1])),
           amount: ids.reduce((a, id) => a + (Number(co[id].fee) || 0), 0), paid: false, seated: false, cancel: false, at: Date.now(),
         };
         await store.put('rg', r.id, r);
