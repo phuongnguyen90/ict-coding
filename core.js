@@ -59,7 +59,7 @@
       id: s.id, name: s.nick || s.name, nick: !!s.nick, icon: s.icon || '', by: s.by, school: s.nick ? '' : s.school, photo: s.nick ? '' : s.photo,
       points: s.points || 0, skills: s.skills || {},
       done: s.done || [], learning: (s.learning || []).map(l => ({ c: l.c, att: l.att, total: l.total })), sample: !!s.sample, rewards: s.rewards || {},
-      prog: Object.fromEntries(Object.entries(s.prog || {}).map(([c, ls]) => [c, Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => [k, { d: v.d, st: v.st }]))])),
+      prog: Object.fromEntries(Object.entries(s.prog || {}).map(([c, ls]) => [c, Object.fromEntries(Object.entries(ls || {}).map(([k, v]) => [k, { d: v.d, st: v.st, abs: !!v.abs }]))])),
     };
   }
   function pubCenter(c) {

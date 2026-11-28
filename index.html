@@ -151,6 +151,12 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
 .paper .stamp.w{border-color:#c98a00;color:#c98a00}
 .bill{margin-top:12px;background:var(--soft);border-radius:16px;padding:12px 14px;font-size:14px}
 @media print{body>*:not(#mask){display:none!important}#mask{position:static;display:block;background:none;padding:0}.modal{box-shadow:none;padding:0;width:100%}.noprint{display:none!important}.paper{border:0}}
+
+.lessons .no.ok{background:#3fbf98;color:#fff}.lessons .no.ab{background:#ef5b7a;color:#fff}
+.lessons li.abs{background:color-mix(in srgb,#ef5b7a 10%,var(--card))}
+.att{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}.att button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:4px 8px;font:600 12.5px "Be Vietnam Pro",sans-serif;cursor:pointer;min-height:32px;color:var(--ink)}
+.att .p.on{background:#3fbf98;border-color:#3fbf98;color:#fff}.att .a.on{background:#ef5b7a;border-color:#ef5b7a;color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:8px}.legend span{display:inline-flex;gap:5px;align-items:center}
 @media(max-width:760px){.track,.qr{grid-template-columns:minmax(0,1fr)}.qr .code{max-width:240px;margin:0 auto;width:100%}}
 @media(max-width:600px){.podium{grid-template-columns:minmax(0,1fr);gap:26px}.pod.p1{order:1}.pod.p2{order:2}.pod.p3{order:3}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
@@ -401,21 +407,37 @@ function payCard(r){const c=S.center,bank=BANKS.find(b=>b[0]===c.bin);
 function guessSkill(t){t=norm(t);return /scratch/.test(t)?'scratch':/code\.?org|computer science/.test(t)?'codeorg':/python/.test(t)?'python':/canva/.test(t)?'canva':/powerpoint|slide/.test(t)?'ppt':/excel|bang tinh/.test(t)?'excel':/van ban|word/.test(t)?'word':/go phim|10 ngon/.test(t)?'typing':/an toan/.test(t)?'safe':/\bai\b/.test(t)?'ai':''}
 const lessonsOf=c=>c?(arr(c.lessons).length?c.lessons:Array.from({length:Number(c.sessions)||0},(_,i)=>'Buổi '+(i+1))):[];
 const stars=n=>n?`<span class="stars" aria-label="${n} sao">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`:'';
-function courseBlock(s,cid,full){const c=course(cid),ls=lessonsOf(c),pg=(s.prog||{})[cid]||{},l=s.learning.find(x=>x.c===cid),done=s.done.includes(cid);
- const n=Object.keys(pg).length,tot=ls.length||l?.total||0,pc=tot?Math.min(100,Math.round(n/tot*100)):(done?100:0);
- const avg=n?Math.round(Object.values(pg).reduce((a,v)=>a+(v.st||0),0)/n*10)/10:0;
+const ICK='<svg viewBox="0 0 20 20" width="16" height="16" aria-label="Có mặt"><path d="M5 10.5l3.2 3.2L15 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const IXX='<svg viewBox="0 0 20 20" width="16" height="16" aria-label="Vắng"><path d="M6 6l8 8M14 6l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const presentN=pg=>Object.values(pg||{}).filter(v=>!v.abs).length,absentN=pg=>Object.values(pg||{}).filter(v=>v.abs).length;
+function courseBlock(s,cid,full,edit){const c=course(cid),ls=lessonsOf(c),pg=(s.prog||{})[cid]||{},l=s.learning.find(x=>x.c===cid),done=s.done.includes(cid);
+ const n=presentN(pg),ab=absentN(pg),tot=ls.length||l?.total||0,pc=tot?Math.min(100,Math.round(n/tot*100)):(done?100:0);
+ const rated=Object.values(pg).filter(v=>!v.abs&&v.st),avg=rated.length?Math.round(rated.reduce((a,v)=>a+v.st,0)/rated.length*10)/10:0;
  return `<div class="cblock"><div class="flex" style="justify-content:space-between"><h3>${esc(cname(cid))}</h3>${done?'<span class="tag g">Đã hoàn thành</span>':'<span class="tag">Đang học</span>'}</div>
- <div class="small muted" style="margin:4px 0 8px">${l?.shift?esc(shiftName(cid,l.shift))+' · ':''}${tot?`Đã học ${n}/${tot} buổi`:''}${avg?` · Trung bình ${avg} sao`:''}</div><div class="bar" style="--c:${c?.skill?sk(c.skill).c:'var(--deep)'}"><i style="width:${pc}%"></i></div>
- ${ls.length?`<ol class="lessons">${ls.map((t,i)=>{const v=pg[i];return `<li class="${v?'':'todo'}"><span class="no">${i+1}</span><div><b>${esc(t)}</b>${v?.n&&full?`<div class="cmt">${esc(v.n)}</div>`:''}</div><div style="text-align:right">${v?stars(v.st)+`<div class="small muted">${v.d?new Date(v.d).toLocaleDateString('vi-VN'):''}</div>`:'<span class="small">Chưa học</span>'}</div></li>`}).join('')}</ol>`:(done?'<p class="small muted" style="margin:8px 0 0">Khóa đã kết thúc.</p>':'')}</div>`}
-function openProfile(st,full){const s=fixSt(clone(st)),r=rank(s.points),cs=[...s.learning.map(l=>l.c),...s.done.filter(c=>!s.learning.some(l=>l.c===c))];
+ <div class="small muted" style="margin:4px 0 8px">${l?.shift?esc(shiftName(cid,l.shift))+' · ':''}${tot?`Có mặt ${n}/${tot} buổi`:''}${ab?` · <b style="color:#d9466a">vắng ${ab}</b>`:''}${avg?` · Trung bình ${avg} sao`:''}</div><div class="bar" style="--c:#3fbf98"><i style="width:${pc}%"></i></div>
+ ${ls.length?`<ol class="lessons">${ls.map((t,i)=>{const v=pg[i],cls=!v?'todo':v.abs?'abs':'';return `<li class="${cls}"><span class="no ${v?(v.abs?'ab':'ok'):''}">${v?(v.abs?IXX:ICK):i+1}</span><div><b>${i+1}. ${esc(t)}</b>${v?.n&&full?`<div class="cmt">${esc(v.n)}</div>`:''}</div><div style="text-align:right">${v?(v.abs?'<span class="small" style="color:#d9466a;font-weight:700">Vắng</span>':stars(v.st))+`<div class="small muted">${v.d?new Date(v.d).toLocaleDateString('vi-VN'):''}</div>`:'<span class="small">Chưa học</span>'}
+  ${edit&&!done?`<div class="att"><button type="button" class="p ${v&&!v.abs?'on':''}" data-att2="p" data-sid="${esc(s.id)}" data-cid="${esc(cid)}" data-li="${i}">Có mặt</button><button type="button" class="a ${v?.abs?'on':''}" data-att2="a" data-sid="${esc(s.id)}" data-cid="${esc(cid)}" data-li="${i}">Vắng</button><button type="button" data-ev2="${i}" data-sid="${esc(s.id)}" data-cid="${esc(cid)}">Đánh giá</button></div>`:''}</div></li>`}).join('')}</ol>`:(done?'<p class="small muted" style="margin:8px 0 0">Khóa đã kết thúc.</p>':'')}</div>`}
+let PF=null;
+function openProfile(st,full){if(!st)return;const edit=admin&&can('st')&&S.students.some(x=>x.id===st.id);PF={id:st.id,full};const s=fixSt(clone(edit?S.students.find(x=>x.id===st.id):st)),r=rank(s.points),cs=[...s.learning.map(l=>l.c),...s.done.filter(c=>!s.learning.some(l=>l.c===c))];
+ const top=$('#modal')?.scrollTop||0;
  modal(`<div class="flex" style="flex-wrap:nowrap;gap:16px">${av(s,'',96)}<div><h2>${esc(full?s.name:dn(s))}</h2>${full&&s.nick?`<div class="small">Biệt danh: <b>${esc(s.nick)}</b></div>`:''}<div style="margin:6px 0"><span class="rk" style="--rc:${r.col}">${r.name}</span> <b class="big" style="font-size:22px">${fmt(s.points)}</b> <span class="small muted">điểm · Lập trình ${fmt(tp(s,'code'))} · Văn phòng ${fmt(tp(s,'office'))} · ${medalsOf(s)} huy chương</span></div></div></div>
- ${cs.length?cs.map(c=>courseBlock(s,c,full)).join(''):'<p class="muted">Bé chưa có khóa học nào.</p>'}
+ <div class="legend"><span><span class="no ok" style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#3fbf98">${ICK}</span>Có mặt</span><span><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ef5b7a">${IXX}</span>Vắng</span><span><span style="display:inline-block;width:18px;height:18px;border-radius:50%;border:2px dashed var(--line)"></span>Chưa học</span></div>
+ ${cs.length?cs.map(c=>courseBlock(s,c,full,edit)).join(''):'<p class="muted">Bé chưa có khóa học nào.</p>'}
  ${full?'':'<p class="small muted" style="margin:12px 0 0">Nhận xét chi tiết của giáo viên chỉ hiện cho phụ huynh ở mục Theo dõi con.</p>'}
- <div class="flex" style="margin-top:16px"><button class="btn o" id="pf-x" type="button">Đóng</button></div>`,true);$('#pf-x').onclick=close}
-function evalLesson(sid,cid){const s0=S.students.find(x=>x.id===sid),c=course(cid),ls=lessonsOf(c),pg=(s0.prog||{})[cid]||{};
- let li=ls.findIndex((_,i)=>!pg[i]);if(li<0)li=0;let st=pg[li]?.st||5;
+ <div class="flex" style="margin-top:16px"><button class="btn o" id="pf-x" type="button">Đóng</button></div>`,true);$('#pf-x').onclick=()=>{PF=null;close()};$('#mask').scrollTop=top}
+async function setAttend(sid,cid,i,abs){const s0=S.students.find(x=>x.id===sid),c=course(cid),ls=lessonsOf(c),old=(s0.prog[cid]||{})[i];
+ if(old&&!!old.abs===abs)return;const firstPresent=!abs&&(!old||old.abs);const pts=firstPresent&&!old?5:0;
+ const title=ls[i]||'Buổi '+(i+1);
+ const n=clone(s0);n.prog[cid]={...(n.prog[cid]||{}),[i]:abs?{d:Date.now(),abs:true,n:old?.n||''}:{d:Date.now(),st:old?.st||0,n:old?.n||''}};
+ const l=n.learning.find(y=>y.c===cid);if(l)l.att=presentN(n.prog[cid]);
+ if(pts){n.points+=pts;const k=guessSkill(title)||c?.skill||'';if(k)n.skills[k]=(n.skills[k]||0)+pts}
+ n.log=[{t:Date.now(),d:pts,s:pts?(guessSkill(title)||''):'',n:(abs?'Vắng buổi ':'Có mặt buổi ')+(i+1)+' – '+cname(cid)},...n.log].slice(0,40);
+ if(await act(()=>put('st',sid,n),abs?'Đã ghi vắng buổi '+(i+1):'Đã điểm danh có mặt buổi '+(i+1)+(pts?' (+5 điểm)':''))&&PF)openProfile(S.students.find(x=>x.id===sid),true)}
+function evalLesson(sid,cid,start){const s0=S.students.find(x=>x.id===sid),c=course(cid),ls=lessonsOf(c),pg=(s0.prog||{})[cid]||{};
+ let li=start!=null?start:ls.findIndex((_,i)=>!pg[i]);if(li<0)li=0;let st=pg[li]?.st||5;
  modal(`<h2>Đánh giá buổi học</h2><p class="muted" style="margin:4px 0 0">${esc(s0.name)} · ${esc(cname(cid))}</p>
  <label for="e-ls">Bài học</label><select id="e-ls">${ls.map((t,i)=>`<option value="${i}" ${i===li?'selected':''}>${i+1}. ${esc(t)}${pg[i]?' (đã đánh giá)':''}</option>`).join('')}</select>
+ <label for="e-at">Điểm danh</label><select id="e-at"><option value="p">Có mặt</option><option value="a" ${pg[li]?.abs?'selected':''}>Vắng</option></select>
  <label>Mức độ hoàn thành</label><div class="starpick" id="e-st">${[1,2,3,4,5].map(n=>`<button type="button" data-es="${n}" class="${n<=st?'on':''}" aria-label="${n} sao">★</button>`).join('')}</div>
  <label for="e-sk">Cộng điểm vào kỹ năng</label><select id="e-sk"><option value="">Không gắn kỹ năng</option>${Object.entries(SK).map(([k,v])=>`<option value="${k}">${esc(v.n)} (${esc(Object.values(TR_).find(x=>x.skills.includes(k))?.name||'')})</option>`).join('')}</select>
  <label for="e-n">Nhận xét của giáo viên</label><textarea id="e-n" rows="3" placeholder="VD: Hiểu vòng lặp, tự làm được game bắt bóng">${esc(pg[li]?.n||'')}</textarea>
@@ -426,8 +448,8 @@ function evalLesson(sid,cid){const s0=S.students.find(x=>x.id===sid),c=course(ci
  const setSk=i=>{$('#e-sk').value=guessSkill(ls[i]||'')||c?.skill||''};setSk(li);
  $('#e-ls').onchange=e=>{const i=Number(e.target.value),v=pg[i];setSk(i);$('#e-n').value=v?.n||'';st=v?.st||5;paint();$('#e-p').value=v?0:5};
  $('#e-x').onclick=close;
- $('#e-save').onclick=async()=>{const i=Number($('#e-ls').value),note=$('#e-n').value.trim(),pts=Number($('#e-p').value)||0;
-  await award(sid,pts,$('#e-sk').value,`${cname(cid)} – ${ls[i]||'Buổi '+(i+1)}${note?': '+note:''}`,x=>{x.prog=x.prog||{};x.prog[cid]={...(x.prog[cid]||{}),[i]:{d:Date.now(),st,n:note}};const l=x.learning.find(y=>y.c===cid);if(l)l.att=Math.min(l.total||99,Object.keys(x.prog[cid]).length)},true);close()}}
+ $('#e-save').onclick=async()=>{const i=Number($('#e-ls').value),note=$('#e-n').value.trim(),pts=$('#e-at').value==='a'?0:(Number($('#e-p').value)||0);
+  await award(sid,pts,$('#e-sk').value,`${cname(cid)} – ${ls[i]||'Buổi '+(i+1)}${note?': '+note:''}`,x=>{x.prog=x.prog||{};const abs=$('#e-at').value==='a';x.prog[cid]={...(x.prog[cid]||{}),[i]:abs?{d:Date.now(),abs:true,n:note}:{d:Date.now(),st,n:note}};const l=x.learning.find(y=>y.c===cid);if(l)l.att=presentN(x.prog[cid])},true);if(PF)openProfile(S.students.find(x=>x.id===sid),true);else close()}}
 
 
 /* ---------- Ca học & chuyển lớp ---------- */
@@ -532,7 +554,7 @@ function docSo(n){n=Math.round(Number(n)||0);if(!n)return 'Không đồng';const
  const parts=[];for(i=g.length-1;i>=0;i--){if(g[i]===0&&i!==0)continue;if(g[i]||!parts.length)parts.push(ba(g[i],i<g.length-1)+units[i])}
  const w=parts.join(' ').replace(/\s+/g,' ').trim();return w.charAt(0).toUpperCase()+w.slice(1)+' đồng'}
 const findSt=sid=>(TR&&TR.students.find(x=>x.id===sid))||S.students.find(x=>x.id===sid);
-function learned(r){const s=findSt(r.sid);if(!s||!r.courses.length)return 0;return Math.min(...r.courses.map(c=>Object.keys((s.prog||{})[c]||{}).length))}
+function learned(r){const s=findSt(r.sid);if(!s||!r.courses.length)return 0;return Math.min(...r.courses.map(c=>presentN((s.prog||{})[c])))}
 const paidSessions=cid=>Number(course(cid)?.sessions)||20;
 function settle(r){let inv3=0;r.courses.forEach(cid=>{const fee=Number(course(cid)?.fee)||r.amount/r.courses.length;inv3+=fee/paidSessions(cid)*3});inv3=Math.round(inv3/1000)*1000;return{inv3:Math.min(inv3,r.amount),refund:Math.max(0,r.amount-inv3)}}
 const isOld=r=>!r.courses.length||r.courses.every(c=>course(c)?.archived);
@@ -693,13 +715,13 @@ function renderStuTable(){const cs=$('#as-c'),hs=$('#as-sh'),cv=cs.value,hv=hs.v
  cs.innerHTML=`<option value="">Tất cả khóa</option><option value="_none">Chưa xếp lớp</option>`+open.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} (${S.students.filter(s=>s.learning.some(l=>l.c===c.id)).length})</option>`).join('')+S.courses.filter(c=>c.archived).map(c=>`<option value="${esc(c.id)}">${esc(c.name)} – đã kết thúc</option>`).join('');cs.value=cv;
  const cc=course(cs.value);hs.innerHTML=`<option value="">Tất cả ca</option>`+(cc?shiftsOf(cc).map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${S.students.filter(s=>s.learning.some(l=>l.c===cc.id&&l.shift===x.id)).length})</option>`).join('')+`<option value="_none">Chưa chọn ca</option>`:'');hs.value=cc?hv:'';hs.disabled=!cc;
  const q=norm($('#as-q').value),c=cs.value,h=hs.value,o=$('#as-o').value;
- const pct=s=>Math.max(0,...s.learning.map(l=>Object.keys(s.prog[l.c]||{}).length/((lessonsOf(course(l.c)).length)||1)));
+ const pct=s=>Math.max(0,...s.learning.map(l=>presentN(s.prog[l.c])/((lessonsOf(course(l.c)).length)||1)));
  let L=S.students.filter(s=>(!q||norm([s.name,s.nick,s.phone,s.parent,s.school].join(' ')).includes(q))
   &&(!c||(c==='_none'?!s.learning.length:(s.learning.some(l=>l.c===c&&(!h||(h==='_none'?!l.shift:l.shift===h)))||(!h&&s.done.includes(c))))));
  L.sort(o==='name'?(a,b)=>a.name.localeCompare(b.name,'vi'):o==='new'?(a,b)=>(b.at||0)-(a.at||0):o==='prog'?(a,b)=>pct(b)-pct(a):(a,b)=>(b.points||0)-(a.points||0));
  $('#as-count').textContent=`${L.length} / ${S.students.length} học sinh`;
  $('#astu').innerHTML=L.length?`<table class="stack"><thead><tr><th>Học sinh</th><th>Phụ huynh</th><th class="r">Điểm</th><th>Đang học</th><th></th></tr></thead><tbody>${L.map(s=>`<tr><td><div class="flex clickable" style="flex-wrap:nowrap" data-opena="${esc(s.id)}">${av(s,'',40)}<span><b>${esc(s.name)}</b>${s.nick?` <span class="tag">${esc(s.nick)}</span>`:''}${s.sample?' <span class="tag b">mẫu</span>':''}<br><span class="small muted">${s.by?'SN '+esc(s.by):''} ${esc(s.school||'')}</span></span></div></td><td>${esc(s.parent)}<br><span class="small muted">${esc(s.phone)}</span></td><td class="r"><b>${fmt(s.points)}</b></td>
- <td>${s.learning.length?s.learning.map(l=>`<div style="margin:2px 0"><b>${esc(cname(l.c))}</b> <span class="small muted">${l.shift?esc(shiftName(l.c,l.shift)):'chưa chọn ca'} · ${Object.keys(s.prog[l.c]||{}).length}/${lessonsOf(course(l.c)).length||l.total} buổi</span><div class="flex" style="gap:6px;margin-top:4px"><button class="btn s m" data-mv="lop" data-sid="${esc(s.id)}" data-cid="${esc(l.c)}" type="button">Chuyển lớp</button><button class="btn s o" data-mv="ca" data-sid="${esc(s.id)}" data-cid="${esc(l.c)}" type="button">Chuyển ca</button></div></div>`).join(''):'<span class="muted">—</span>'}</td>
+ <td>${s.learning.length?s.learning.map(l=>`<div style="margin:2px 0"><b>${esc(cname(l.c))}</b> <span class="small muted">${l.shift?esc(shiftName(l.c,l.shift)):'chưa chọn ca'} · ${presentN(s.prog[l.c])}/${lessonsOf(course(l.c)).length||l.total} buổi${absentN(s.prog[l.c])?` · vắng ${absentN(s.prog[l.c])}`:''}</span><div class="flex" style="gap:6px;margin-top:4px"><button class="btn s m" data-mv="lop" data-sid="${esc(s.id)}" data-cid="${esc(l.c)}" type="button">Chuyển lớp</button><button class="btn s o" data-mv="ca" data-sid="${esc(s.id)}" data-cid="${esc(l.c)}" type="button">Chuyển ca</button></div></div>`).join(''):'<span class="muted">—</span>'}</td>
  <td>${can('st')?`<button class="btn s o" data-est="${esc(s.id)}">Sửa</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Không có học sinh phù hợp.</div>'}
 function renderLearn(){const s=S.students.find(x=>x.id===$('#aw-st').value);const el=$('#aw-learn');
  if(!s||!s.learning.length){el.innerHTML=s?'<p class="small muted">Học sinh này chưa có khóa đang học.</p>':'';return}
@@ -717,7 +739,7 @@ async function seat(r){let s=(r.sid&&S.students.find(x=>x.id===r.sid))||S.studen
 
 /* ---------- Hộp thoại ---------- */
 function modal(html,wide){$('#modal').className='modal'+(wide?' wide':'');$('#modal').innerHTML=html;$('#mask').classList.add('on');$('#modal').querySelector('input,select')?.focus()}
-const close=()=>$('#mask').classList.remove('on');
+const close=()=>{PF=null;$('#mask').classList.remove('on')};
 function editStudent(id){const s=id?S.students.find(x=>x.id===id):fixSt({name:'',by:'',school:'',phone:'',parent:'',photo:''});let photo=s.photo||'',mic=s.icon||'';
  modal(`<h2>${id?'Sửa học sinh':'Thêm học sinh'}</h2><label for="m-name">Họ tên</label><input id="m-name" value="${esc(s.name)}"><div class="row"><div><label for="m-by">Năm sinh</label><input id="m-by" type="number" value="${esc(s.by)}"></div><div><label for="m-school">Trường / lớp</label><input id="m-school" value="${esc(s.school)}"></div></div>
  <div class="row"><div><label for="m-phone">SĐT phụ huynh</label><input id="m-phone" inputmode="tel" value="${esc(s.phone)}"></div><div><label for="m-parent">Tên phụ huynh</label><input id="m-parent" value="${esc(s.parent)}"></div></div>
@@ -784,6 +806,8 @@ document.addEventListener('click',async e=>{if(e.target.closest('select'))return
  if(d.openf){openProfile(TR.students.find(x=>x.id===d.openf),true);return}
  if(d.eval){evalLesson($('#aw-st').value,d.eval);return}
  if(d.mv){moveModal(d.sid,d.cid,d.mv);return}
+ if(d.att2){setAttend(d.sid,d.cid,Number(d.li),d.att2==='a');return}
+ if(d.ev2!==undefined){if(!$('#aw-st').querySelector(`option[value="${d.sid}"]`))return;$('#aw-st').value=d.sid;evalLesson(d.sid,d.cid,Number(d.ev2));return}
  if(d.redit){editReg(d.redit);return}if(t.id==='a-addrg'){editReg(null);return}
  if(d.adedit){editAdmin(d.adedit);return}if(t.id==='a-addad'){editAdmin(null);return}
  if(d.mt){MT=d.mt;renderMap();return}
