@@ -132,7 +132,7 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
 .mchip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--deep);white-space:nowrap}.mchip svg{width:20px}
 @media(max-width:600px){.node{width:72px}.medal{width:64px}.mlab.r{left:70px}.mlab.l{right:70px}.mlab{width:min(190px,44vw);font-size:12px}.mlab b{font-size:14px}}
 
-.modal.wide{width:min(860px,100%)}
+.modal.wide{width:min(860px,100%)}.modal.xw{width:min(1280px,100%)}
 .clickable{cursor:pointer}
 .lessons{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .lessons li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--soft);border-radius:14px;padding:8px 10px}
@@ -191,6 +191,13 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
 .ttable{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
 .ttable div{background:rgba(255,255,255,.92);border-radius:14px;padding:8px;text-align:center;font-size:14px}.ttable b{font:800 22px "Baloo 2",sans-serif;display:block;color:#2F8F7A}
 @media(max-width:600px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.bubble{font-size:22px;padding:10px 16px}}
+
+.ide{position:relative;margin-top:14px;border-radius:22px;overflow:hidden;border:3px solid var(--mint2);background:#fff;height:min(82vh,820px);min-height:560px}
+.ide iframe{width:100%;height:100%;border:0;display:block}
+.ide .loading{position:absolute;inset:0;display:grid;place-items:center;background:#fff;color:var(--mute);font-weight:600}
+.idebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 5px 0 var(--shadow)}
+.task{display:flex;flex-direction:column;gap:6px}.task h3{font-size:19px}
+.who{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 @media(max-width:760px){.track,.qr{grid-template-columns:minmax(0,1fr)}.qr .code{max-width:240px;margin:0 auto;width:100%}}
 @media(max-width:600px){.podium{grid-template-columns:minmax(0,1fr);gap:26px}.pod.p1{order:1}.pod.p2{order:2}.pod.p3{order:3}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
@@ -204,6 +211,7 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
  <a class="logo" href="#bang-vang"><i>&lt;/&gt;</i><span id="cname">ICT & Coding</span></a>
  <a class="t" href="#bang-vang">Bảng vàng</a>
  <a class="t" href="#hanh-trinh">Hành trình</a>
+ <a class="t" href="#lap-trinh">Lập trình</a>
  <a class="t" href="#tro-choi">Trò chơi</a>
  <a class="t" href="#dang-ky">Đăng ký học</a>
  <a class="t" href="#hoc-phi">Học phí & QR</a>
@@ -243,6 +251,19 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
  <p class="muted">Hai lộ trình riêng: Lập trình (Scratch, Code.org, Python) và Tin học văn phòng (Word, PowerPoint, Canva, AI…). Điểm kỹ năng của lộ trình nào đưa bé đi tiếp trên lộ trình đó. Mỗi chặng có một huy chương và một món quà, tới chặng nào bé có thể đổi quà ở mục Theo dõi con.</p>
  <div class="chips" id="mtabs" style="margin-top:16px"></div>
  <div class="map" id="map"></div>
+</div></section>
+
+<section class="view band" id="v-lap-trinh"><div class="wrap">
+ <h1>Phòng lập trình Scratch</h1>
+ <p class="muted">Bé làm bài tập Scratch ngay trên trang này. Làm xong bấm <b>Nộp bài</b>; khi thầy cô duyệt <b>Đạt</b>, điểm được cộng vào lộ trình Lập trình.</p>
+ <div id="sc-who" class="card" style="margin-top:14px"></div>
+ <div id="sc-tasks" class="grid" style="margin-top:14px"></div>
+ <div id="sc-work" hidden style="margin-top:18px">
+  <div class="idebar"><div><b id="sc-title" style="font:700 19px 'Baloo 2'"></b><div class="small muted" id="sc-desc"></div></div>
+   <div class="flex"><span class="small" id="sc-status"></span><button class="btn s o" type="button" id="sc-reset">Bắt đầu lại</button><button class="btn s m" type="button" id="sc-mine" hidden>Mở bài đã nộp</button><button class="btn" type="button" id="sc-submit">Nộp bài</button><button class="btn s o" type="button" id="sc-close">Đóng</button></div></div>
+  <div class="ide"><iframe id="sc-frame" title="Trình soạn Scratch" allow="camera; microphone; fullscreen"></iframe><div class="loading" id="sc-load">Đang mở Scratch…</div></div>
+  <p class="small muted" style="margin-top:8px">Trình soạn Scratch mã nguồn mở của Scratch Foundation (giấy phép BSD-3). Thư viện nhân vật và âm thanh cần có mạng.</p>
+ </div>
 </div></section>
 
 <section class="view band" id="v-tro-choi"><div class="wrap">
@@ -322,6 +343,8 @@ footer{background:var(--mint);color:var(--mute);font-size:14px}footer b{color:va
    </div>
    <div id="aw-learn" style="margin-top:14px"></div>
   </div>
+  <div class="sec" data-need="st"><h2>Bài Scratch chờ duyệt</h2><div class="scroll" id="asubs"></div></div>
+  <div class="sec" data-need="st"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2>Bài tập Scratch</h2><button class="btn s" id="a-addas" type="button">Thêm bài tập</button></div><div class="scroll" id="atasks"></div></div>
   <div class="sec" data-need="rg"><h2>Chốt học phí sau 3 buổi</h2><p class="small muted" style="margin:0 0 10px">Các đơn đã đóng tiền và đã xếp lớp, chưa xuất hóa đơn.</p><div class="scroll" id="abill"></div></div>
   <div class="sec" data-need="st"><h2>Quà chờ trao</h2><div id="agifts"></div></div>
   <div class="sec card" data-need="full"><h2>Các chặng hành trình & quà</h2><p class="small muted" style="margin:4px 0 0">Điểm cần đạt, tên huy chương và quà của từng chặng. Danh sách quà đang là gợi ý, cô sửa theo quà thực tế.</p><div id="msedit" class="scroll"></div>
@@ -411,11 +434,12 @@ function banner(m){const b=$('#banner');b.textContent=m||'';b.classList.toggle('
 /* ---------- Dữ liệu: máy chủ Vercel, hoặc chế độ xem thử lưu trên trình duyệt ---------- */
 const LS='ict-coding-demo';
 function loadLocal(){let d=null;try{d=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
- if(!d||!d.co){d={center:{name:'ICT & Coding'},co:{},st:{},rg:{}};Core.COURSES.forEach(c=>d.co[c.id]=clone(c));Core.SAMPLES.forEach(s=>d.st[s.id]=clone(s))}return d}
+ if(!d||!d.co){d={center:{name:'ICT & Coding'},co:{},st:{},rg:{},as:{},sb:{},files:{}};Core.COURSES.forEach(c=>d.co[c.id]=clone(c));Core.SAMPLES.forEach(s=>d.st[s.id]=clone(s))}return d}
 let LD=null;
-const local={async all(k){const o={};for(const[id,v]of Object.entries(LD[k]||{}))o[id]={...clone(v),id};return o},
+const local={async all(k){LD[k]=LD[k]||{};const o={};for(const[id,v]of Object.entries(LD[k]||{}))o[id]={...clone(v),id};return o},
  async put(k,id,v){const b=clone(v);delete b.id;LD[k][id]=b;saveLocal()},async del(k,id){delete LD[k][id];saveLocal()},
- async center(){return clone(LD.center||{})},async setCenter(v){LD.center=clone(v);saveLocal()}};
+ async center(){return clone(LD.center||{})},async setCenter(v){LD.center=clone(v);saveLocal()},
+ async getBlob(k){return (LD.files||{})[k]||null},async setBlob(k,v){LD.files=LD.files||{};LD.files[k]=v;saveLocal()},async delBlob(k){if(LD.files)delete LD.files[k];saveLocal()}};
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(LD))}catch(e){}}
 async function api(action,body={}){
  if(MODE==='demo'){if(['admins','adminPut','adminDel'].includes(action))return action==='admins'?{admins:[]}:{ok:true};return Core.handle(local,action,body,admin||(action==='login'&&!!body.pw)?{role:'owner',name:'Chủ trung tâm'}:false)}
@@ -424,7 +448,7 @@ async function api(action,body={}){
  const j=await r.json();if(!r.ok){const er=new Error(j.error||'Có lỗi xảy ra.');er.status=r.status;throw er}return j}
 function fixSt(s){s.name=String(s.name||'');s.skills=s.skills&&typeof s.skills==='object'?s.skills:{};s.done=arr(s.done);s.learning=arr(s.learning);s.log=arr(s.log);s.points=Number(s.points)||0;s.rewards=s.rewards&&typeof s.rewards==='object'?s.rewards:{};s.prog=s.prog&&typeof s.prog==='object'?s.prog:{};return s}
 function fixRg(r){r.courses=arr(r.courses);r.student=r.student&&typeof r.student==='object'?r.student:{};r.at=Number(r.at)||0;r.code=String(r.code||'');r.shifts=r.shifts&&typeof r.shifts==='object'?r.shifts:{};return r}
-async function refresh(){const d=await api(admin?'all':'board');S={center:d.center||{},courses:arr(d.courses).map(c=>({...c,name:String(c.name||c.id)})),students:arr(d.students).map(fixSt),regs:arr(d.regs).map(fixRg)};render()}
+async function refresh(){const d=await api(admin?'all':'board');S={center:d.center||{},courses:arr(d.courses).map(c=>({...c,name:String(c.name||c.id)})),students:arr(d.students).map(fixSt),regs:arr(d.regs).map(fixRg),tasks:arr(d.tasks),subs:arr(d.subs)};render()}
 async function act(fn,ok){try{await fn();if(ok)toast(ok);await refresh();return true}catch(e){toast(e.message||'Có lỗi xảy ra.');if(e.status===401)logout();return false}}
 const put=(kind,id,data)=>{const b=clone(data);delete b.id;return api('put',{kind,id,data:b})};
 const del=(kind,id)=>api('del',{kind,id});
@@ -748,7 +772,7 @@ function renderAdmin(){$('#alogin').hidden=admin;$('#adm').hidden=!admin;$('#a-o
  const rq=norm($('#ar-q').value);const list=rg.filter(F[AF][1]).filter(r=>!rq||norm([r.code,r.student.name,r.phone,r.parent].join(' ')).includes(rq)).sort((a,b)=>b.at-a.at);
  $('#aregs').innerHTML=list.length?`<table class="stack"><thead><tr><th>Mã</th><th>Học sinh</th><th>Phụ huynh</th><th>Khóa</th><th class="r">Số tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td><b>${esc(r.code)}</b><br><span class="small muted">${new Date(r.at).toLocaleDateString('vi-VN')}</span></td><td>${esc(r.student.name)}${r.sid?'':' <span class="tag">Mới</span>'}</td><td>${esc(r.parent)}<br><span class="small muted">${esc(r.phone)}</span></td><td>${r.courses.map(c=>esc(cname(c))+(r.shifts[c]?` <span class="small muted">(${esc(shiftName(c,r.shifts[c]))})</span>`:'')).join(', ')}</td><td class="r">${vnd(r.amount)}</td><td>${statusTag(r)}</td><td><div class="flex">${!r.cancel&&!r.paid?`<button class="btn s" data-paid="${esc(r.id)}">Đã nhận tiền</button>`:''}${!r.cancel&&!r.seated?`<button class="btn s m" data-seat="${esc(r.id)}">Xếp lớp</button>`:''}${!r.cancel&&!r.seated?`<button class="btn s o" data-cancel="${esc(r.id)}">Hủy</button>`:''}${r.cancel?`<button class="btn s o" data-rdel="${esc(r.id)}">Xóa</button>`:''}<button class="btn s o" data-redit="${esc(r.id)}">Sửa</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Không có đơn nào.</div>';
  const sel=$('#aw-st'),cur=sel.value;sel.innerHTML=[...S.students].sort((a,b)=>a.name.localeCompare(b.name,'vi')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}${s.nick?' ('+esc(s.nick)+')':''} — ${fmt(s.points)} điểm</option>`).join('');if(cur&&S.students.some(s=>s.id===cur))sel.value=cur;
- renderLearn();renderGifts();renderBill();if(!document.activeElement?.closest('#msedit')){MSD=null;renderMsEdit()}
+ renderLearn();renderGifts();renderBill();renderTasksAdmin();if(!document.activeElement?.closest('#msedit')){MSD=null;renderMsEdit()}
  renderStuTable();
  $('#acou').innerHTML=S.courses.length?`<table class="stack"><thead><tr><th>Khóa học</th><th>Kỹ năng</th><th class="r">Buổi</th><th>Độ tuổi</th><th class="r">Học phí</th><th></th></tr></thead><tbody>${[...S.courses].sort((a,b)=>(a.ord||0)-(b.ord||0)).map(c=>`<tr><td><b>${esc(c.name)}</b>${c.archived?' <span class="tag b">đã kết thúc</span>':''}${c.sched?`<br><span class="small muted">${esc(c.sched)}</span>`:''}${shiftsOf(c).length?`<br><span class="small muted">${shiftsOf(c).map(x=>esc(x.name)+(x.sched?': '+esc(x.sched):'')).join(' · ')}</span>`:''}</td><td>${c.skill?chip(c.skill):'—'}</td><td class="r">${esc(c.sessions||'—')}</td><td>${c.ageMin?esc(c.ageMin)+'–'+esc(c.ageMax):'—'}</td><td class="r">${c.fee?vnd(c.fee):'—'}</td><td><button class="btn s o" data-eco="${esc(c.id)}">Sửa</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có khóa học.</div>';
  const c=S.center,cv=JSON.stringify(c);if(centerShown!==cv){centerShown=cv;$('#s-name').value=c.name||'';$('#s-hot').value=c.hot||'';$('#s-addr').value=c.addr||'';$('#s-bank').value=c.bin||'';$('#s-acc').value=c.acc||'';$('#s-accn').value=c.accName||''}
@@ -788,7 +812,7 @@ async function seat(r){let s=(r.sid&&S.students.find(x=>x.id===r.sid))||S.studen
  await act(async()=>{await put('st',s.id,s);await put('rg',r.id,{...r,sid:s.id,seated:true})},'Đã xếp lớp cho '+s.name)}
 
 /* ---------- Hộp thoại ---------- */
-function modal(html,wide){$('#modal').className='modal'+(wide?' wide':'');$('#modal').innerHTML=html;$('#mask').classList.add('on');$('#modal').querySelector('input,select')?.focus()}
+function modal(html,wide){$('#modal').className='modal'+(wide?' wide':'')+(wide==='x'?' xw':'');$('#modal').innerHTML=html;$('#mask').classList.add('on');$('#modal').querySelector('input,select')?.focus()}
 const close=()=>{PF=null;$('#mask').classList.remove('on')};
 function editStudent(id){const s=id?S.students.find(x=>x.id===id):fixSt({name:'',by:'',school:'',phone:'',parent:'',photo:''});let photo=s.photo||'',mic=s.icon||'';
  modal(`<h2>${id?'Sửa học sinh':'Thêm học sinh'}</h2><label for="m-name">Họ tên</label><input id="m-name" value="${esc(s.name)}"><div class="row"><div><label for="m-by">Năm sinh</label><input id="m-by" type="number" value="${esc(s.by)}"></div><div><label for="m-school">Trường / lớp</label><input id="m-school" value="${esc(s.school)}"></div></div>
@@ -952,13 +976,83 @@ const Telex=(()=>{const el=$('#tlx');let raf=0,st={k:''};
  return{show:()=>{if(st.k!=='tu')intro()},hide:stop,okWord,okPhrase,hint}})();
 window.TelexRef=Telex;
 
+
+/* ---------- Phòng lập trình Scratch ---------- */
+const SC=(()=>{let who=null,tasks=[],subs=[],cur=null,mode='task';
+ try{who=JSON.parse(localStorage.getItem('ict-scratch-who')||'null')}catch(e){}
+ const saveWho=()=>{try{who?localStorage.setItem('ict-scratch-who',JSON.stringify(who)):localStorage.removeItem('ict-scratch-who')}catch(e){}};
+ const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+ const unb64=(d,W=window)=>{const bin=atob(d),u=new W.Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer};
+ const loadB64=(frame,vm,d)=>vm.loadProject(unb64(d,frame.contentWindow));
+ async function getVM(frame,ms=40000){const t0=Date.now();while(Date.now()-t0<ms){try{const doc=frame.contentWindow.document;const el=doc.querySelector('[class*="stage-wrapper_stage-wrapper"]');if(el){const key=Object.keys(el).find(k=>k.startsWith('__reactFiber')||k.startsWith('__reactInternalInstance'));let f=el[key],n=0;while(f&&n<120){const p=f.memoizedProps;if(p&&p.vm&&p.vm.saveProjectSb3)return p.vm;f=f.return;n++}}}catch(e){}await new Promise(r=>setTimeout(r,400))}throw new Error('Chưa mở được Scratch, vui lòng tải lại trang.')}
+ let BLANK=null;
+ async function ensureFrame(frame,loadEl){if(!frame.src){frame.src='/scratch/index.html?locale=vi'}try{const vm=await getVM(frame);if(!BLANK){await new Promise(r=>setTimeout(r,600));BLANK=await (await vm.saveProjectSb3()).arrayBuffer()}if(loadEl)loadEl.hidden=true;return vm}catch(e){if(loadEl)loadEl.textContent=e.message;throw e}}
+ function renderWho(){const el=$('#sc-who');
+  if(!who){el.innerHTML=`<form class="row" id="sc-f" autocomplete="off"><div><label for="sc-ph" style="margin-top:0">Số điện thoại phụ huynh</label><input id="sc-ph" inputmode="tel" placeholder="VD: 0905 123 456"></div><div style="flex:0 0 auto"><button class="btn" type="submit">Vào phòng học</button></div></form><div id="sc-kids" class="flex" style="margin-top:10px"></div><p class="small muted" style="margin:10px 0 0">Muốn sáng tạo tự do không cần đăng nhập? <button class="btn s o" type="button" data-scfree="1">Mở Scratch tự do</button></p>`;
+   $('#sc-f').onsubmit=async e=>{e.preventDefault();const p=ph($('#sc-ph').value);if(p.length<9){toast('Số điện thoại chưa đúng.');return}try{const d=await api('family',{phone:p});const ks=arr(d.students);if(!ks.length){$('#sc-kids').innerHTML='<span class="muted">Chưa có học sinh nào với số này.</span>';return}
+    $('#sc-kids').innerHTML=ks.map(k=>`<button type="button" class="kid" data-sckid="${esc(k.id)}" data-scname="${esc(k.nick||k.name)}" data-scphone="${esc(p)}">${av(fixSt(k))}<b>${esc(k.nick||k.name)}</b></button>`).join('')}catch(er){toast(er.message)}};return}
+  const st=S.students.find(x=>x.id===who.sid)||{name:who.name,points:0,skills:{}};
+  el.innerHTML=`<div class="who">${av(st,'',56)}<div><b style="font:700 20px 'Baloo 2'">Chào ${esc(who.name)}!</b><div class="small muted">Điểm lập trình: <b>${fmt(tp(st,'code'))}</b> · ${reachedT(st,'code')}/${msOf('code').length} huy chương lập trình</div></div><span style="flex:1"></span><button class="btn s o" type="button" data-scfree="1">Sáng tạo tự do</button><button class="btn s o" type="button" data-scout="1">Đổi học sinh</button></div>`}
+ const stTag=sb=>!sb?'<span class="tag b">Chưa nộp</span>':sb.status==='ok'?'<span class="tag g">Đạt</span>':sb.status==='sua'?'<span class="tag r">Cần sửa</span>':'<span class="tag w">Chờ thầy cô duyệt</span>';
+ function renderTasks(){const el=$('#sc-tasks');if(!who){el.innerHTML='';return}
+  el.innerHTML=tasks.length?tasks.sort((a,b)=>(a.ord||0)-(b.ord||0)).map(t=>{const sb=subs.find(x=>x.aid===t.id);return `<article class="card task"><div class="flex" style="justify-content:space-between"><span class="tag">+${esc(t.points||0)} điểm</span>${stTag(sb)}</div><h3>${esc(t.title)}</h3><div class="small muted">${esc(t.desc||'')}</div>${sb?.note?`<div class="small"><b>Thầy cô nhắn:</b> ${esc(sb.note)}</div>`:''}<button class="btn s" type="button" data-sctask="${esc(t.id)}" style="margin-top:auto">${sb?.status==='ok'?'Xem lại':sb?'Làm tiếp':'Làm bài'}</button></article>`}).join(''):'<div class="empty" style="grid-column:1/-1">Chưa có bài tập Scratch nào. Bé có thể bấm "Sáng tạo tự do".</div>'}
+ async function load(){try{tasks=arr((await api('tasks')).tasks);if(who){subs=arr((await api('mysubs',{phone:who.phone,sid:who.sid})).subs)}}catch(e){if(e.status===404){who=null;saveWho()}}renderWho();renderTasks()}
+ async function open(task,free){cur=task;mode=free?'free':'task';$('#sc-work').hidden=false;$('#sc-title').textContent=free?'Sáng tạo tự do':task.title;$('#sc-desc').textContent=free?'Bài này không nộp. Muốn giữ lại, vào Tập tin > Lưu về máy tính.':(task.desc||'');
+  const sb=!free&&subs.find(x=>x.aid===task.id);$('#sc-submit').hidden=free||sb?.status==='ok';$('#sc-mine').hidden=!sb;$('#sc-status').innerHTML=free?'':stTag(sb);
+  $('#sc-work').scrollIntoView({behavior:'smooth'});const vm=await ensureFrame($('#sc-frame'),$('#sc-load'));
+  if(sb&&sb.status!=='ok')await openMine(vm);else await reset(vm)}
+ async function reset(vm){vm=vm||await getVM($('#sc-frame'));try{if(mode==='task'&&cur.starter){const d=(await api('file',{kind:'starter',id:cur.id})).data;await loadB64($('#sc-frame'),vm,d)}else if(BLANK){const W=$('#sc-frame').contentWindow,u=new W.Uint8Array(BLANK.byteLength);u.set(new Uint8Array(BLANK));await vm.loadProject(u.buffer)}}catch(e){toast('Không mở được bài mẫu: '+e.message)}}
+ async function openMine(vm){vm=vm||await getVM($('#sc-frame'));const sb=subs.find(x=>x.aid===cur.id);if(!sb)return;try{const d=(await api('file',{kind:'sub',id:sb.id,phone:who.phone})).data;await loadB64($('#sc-frame'),vm,d);toast('Đã mở bài bé nộp lần trước')}catch(e){toast(e.message)}}
+ async function submit(){const btn=$('#sc-submit');btn.disabled=true;btn.textContent='Đang nộp…';
+  try{const vm=await getVM($('#sc-frame'));const blob=await vm.saveProjectSb3();const data=b64(await blob.arrayBuffer());
+   const r=await api('submit',{phone:who.phone,sid:who.sid,aid:cur.id,data});subs=subs.filter(x=>x.aid!==cur.id).concat(r.sub);$('#sc-status').innerHTML=stTag(r.sub);$('#sc-mine').hidden=false;renderTasks();Game.sfx.win();toast('Đã nộp bài! Chờ thầy cô duyệt nhé.')}
+  catch(e){toast(e.message)}btn.disabled=false;btn.textContent='Nộp bài'}
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.sckid){who={sid:d.sckid,name:d.scname,phone:d.scphone};saveWho();load()}
+  else if(d.scout){who=null;saveWho();$('#sc-work').hidden=true;load()}
+  else if(d.scfree)open(null,true);
+  else if(d.sctask)open(tasks.find(t=>t.id===d.sctask));
+  else if(b.id==='sc-reset')reset();else if(b.id==='sc-mine')openMine();else if(b.id==='sc-submit')submit();else if(b.id==='sc-close')$('#sc-work').hidden=true});
+ addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view()==='lap-trinh'&&who)load()});
+ return{show:()=>load(),getVM,ensureFrame,loadB64}})();
+
+/* --- Quản trị bài tập Scratch --- */
+function renderTasksAdmin(){const T=arr(S.tasks),SB=arr(S.subs),wait=SB.filter(x=>x.status==='cho').sort((a,b)=>a.at-b.at);
+ $('#asubs').innerHTML=wait.length?`<table class="stack"><thead><tr><th>Học sinh</th><th>Bài tập</th><th>Nộp lúc</th><th>Lần</th><th></th></tr></thead><tbody>${wait.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.title)}</td><td>${new Date(x.at).toLocaleString('vi-VN')}</td><td>${esc(x.tries)}</td><td><button class="btn s" type="button" data-sbview="${esc(x.id)}">Xem và chấm</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có bài nộp nào cần duyệt.</div>';
+ $('#atasks').innerHTML=T.length?`<table class="stack"><thead><tr><th>Bài tập</th><th class="r">Điểm</th><th>Gắn với buổi</th><th>Đã nộp / đạt</th><th></th></tr></thead><tbody>${T.sort((a,b)=>(a.ord||0)-(b.ord||0)).map(t=>{const n=SB.filter(x=>x.aid===t.id);return `<tr><td><b>${esc(t.title)}</b>${t.active===false?' <span class="tag b">ẩn</span>':''}${t.starter?' <span class="tag g">có bài mẫu</span>':''}<br><span class="small muted">${esc(t.desc||'')}</span></td><td class="r">${esc(t.points||0)}</td><td>${t.course?esc(cname(t.course))+(t.lesson!==''&&t.lesson!=null?' · buổi '+(Number(t.lesson)+1):''):'—'}</td><td>${n.length} / ${n.filter(x=>x.status==='ok').length}</td><td><button class="btn s o" type="button" data-asedit="${esc(t.id)}">Sửa</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Chưa có bài tập. Bấm "Thêm bài tập".</div>'}
+function editTask(id){const t=id?S.tasks.find(x=>x.id===id):{title:'',desc:'',points:20,course:'',lesson:'',active:true,ord:arr(S.tasks).length+1};let file=null;
+ const cs=S.courses.filter(c=>!c.archived);
+ modal(`<h2>${id?'Sửa bài tập Scratch':'Thêm bài tập Scratch'}</h2><label for="t-title">Tên bài</label><input id="t-title" value="${esc(t.title)}" placeholder="VD: Mèo đi dạo quanh sân khấu">
+ <label for="t-desc">Yêu cầu</label><textarea id="t-desc" rows="3" placeholder="VD: Khi bấm cờ xanh, mèo đi 10 bước, chạm cạnh thì bật lại, lặp mãi mãi">${esc(t.desc||'')}</textarea>
+ <div class="row"><div style="flex:0 1 140px"><label for="t-pts">Điểm khi đạt</label><input id="t-pts" type="number" step="5" value="${esc(t.points)}"></div><div><label for="t-course">Gắn với khóa</label><select id="t-course"><option value="">Không gắn</option>${cs.map(c=>`<option value="${esc(c.id)}" ${t.course===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div><label for="t-les">Buổi học</label><select id="t-les"></select></div></div>
+ <label for="t-file">Bài mẫu để bé bắt đầu (.sb3, không bắt buộc)</label><input id="t-file" type="file" accept=".sb3">${t.starter?'<p class="small muted" style="margin:4px 0 0">Đã có bài mẫu. Chọn tệp mới để thay, hoặc <button type="button" class="btn s o" id="t-nostart">xóa bài mẫu</button></p>':''}
+ <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="t-act" style="width:auto;min-height:0" ${t.active!==false?'checked':''}> Hiện cho học sinh</label>
+ <div class="flex" style="margin-top:16px;justify-content:space-between"><span class="flex"><button class="btn" id="t-save" type="button">Lưu</button><button class="btn o" id="t-x" type="button">Đóng</button></span>${id&&can('full')?'<button class="btn p" id="t-del" type="button">Xóa bài tập</button>':''}</div>`);
+ const fillLes=()=>{const c=course($('#t-course').value);$('#t-les').innerHTML='<option value="">Không gắn</option>'+lessonsOf(c).map((x,i)=>`<option value="${i}" ${String(t.lesson)===String(i)&&t.course===c?.id?'selected':''}>${i+1}. ${esc(x.slice(0,60))}</option>`).join('')};fillLes();$('#t-course').onchange=fillLes;
+ $('#t-file').onchange=e=>{file=e.target.files[0]||null};let clearStarter=false;if($('#t-nostart'))$('#t-nostart').onclick=()=>{clearStarter=true;toast('Bài mẫu sẽ bị xóa khi lưu')};
+ $('#t-x').onclick=close;
+ $('#t-save').onclick=async()=>{const n={...t,title:$('#t-title').value.trim(),desc:$('#t-desc').value.trim(),points:Number($('#t-pts').value)||0,course:$('#t-course').value,lesson:$('#t-les').value,active:$('#t-act').checked};delete n.id;
+  if(!n.title){toast('Nhập tên bài.');return}const tid=id||('as-'+uid());
+  const ok=await act(async()=>{await put('as',tid,n);if(file){if(file.size>700000)throw new Error('Tệp mẫu lớn hơn 700 KB.');const buf=await file.arrayBuffer();let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));await api('starter',{aid:tid,data:btoa(s)})}else if(clearStarter)await api('starter',{aid:tid,data:''})},'Đã lưu bài tập');if(ok)close()};
+ if($('#t-del'))$('#t-del').onclick=async()=>{const b=$('#t-del');if(b.dataset.ok){if(await act(()=>del('as',id),'Đã xóa bài tập'))close()}else{b.dataset.ok=1;b.textContent='Bấm lần nữa để xóa'}}}
+async function viewSub(id){const x=S.subs.find(y=>y.id===id),t=S.tasks.find(y=>y.id===x.aid)||{points:0,title:x.title};
+ modal(`<div class="flex" style="justify-content:space-between"><div><h2>${esc(x.name)}</h2><div class="small muted">${esc(t.title)} · nộp lần ${esc(x.tries)} · ${new Date(x.at).toLocaleString('vi-VN')}</div></div><button class="btn o s" id="v-x" type="button">Đóng</button></div>
+ <div class="small muted" style="margin:6px 0">${esc(t.desc||'')}</div><div class="ide" style="height:min(68vh,720px);min-height:460px"><iframe id="v-frame" title="Xem bài Scratch"></iframe><div class="loading" id="v-load">Đang mở bài của bé…</div></div>
+ <div class="row" style="margin-top:10px"><div><label for="v-note">Nhận xét gửi bé</label><input id="v-note" value="${esc(x.note||'')}" placeholder="VD: Mèo đi đẹp lắm! Thêm âm thanh khi chạm cạnh nhé"></div>
+ <div style="flex:0 0 auto" class="flex"><button class="btn" id="v-ok" type="button">Đạt (+${esc(t.points||0)} điểm)</button><button class="btn p" id="v-fix" type="button">Cần sửa</button></div></div>`,'x');
+ $('#v-x').onclick=close;
+ try{const vm=await SC.ensureFrame($('#v-frame'),null);const d=(await api('file',{kind:'sub',id})).data;await SC.loadB64($('#v-frame'),vm,d);$('#v-load').hidden=true}catch(e){$('#v-load').textContent=e.message}
+ $('#v-fix').onclick=async()=>{const note=$('#v-note').value.trim();if(!note){toast('Ghi nhận xét để bé biết cần sửa gì nhé.');return}if(await act(()=>put('sb',id,{...x,status:'sua',note,rv:Date.now()}),'Đã gửi nhận xét cho '+x.name))close()};
+ $('#v-ok').onclick=async()=>{const note=$('#v-note').value.trim();if(!(await act(()=>put('sb',id,{...x,status:'ok',note,rv:Date.now()}))))return;
+  await award(x.sid,Number(t.points)||0,'scratch','Bài Scratch đạt: '+t.title+(note?' – '+note:''),s=>{if(t.course&&t.lesson!==''&&t.lesson!=null&&s.learning.some(l=>l.c===t.course)){const i=Number(t.lesson);s.prog[t.course]={...(s.prog[t.course]||{}),[i]:{...(s.prog[t.course]||{})[i],d:Date.now(),st:(s.prog[t.course]||{})[i]?.st||5,n:note||'Hoàn thành bài Scratch: '+t.title}};const l=s.learning.find(y=>y.c===t.course);l.att=presentN(s.prog[t.course])}},true);close()}}
+
 /* ---------- Khung chung ---------- */
-const VIEWS=['bang-vang','hanh-trinh','tro-choi','dang-ky','hoc-phi','theo-doi','khoa-hoc','quan-tri'];
+const VIEWS=['bang-vang','hanh-trinh','lap-trinh','tro-choi','dang-ky','hoc-phi','theo-doi','khoa-hoc','quan-tri'];
 const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'bang-vang';
 function render(){const v=view(),c=S.center,name=c.name||'ICT & Coding';$('#cname').textContent=name;document.title=name+' – Trung tâm học tập';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav a.t').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  $('#foot').innerHTML=`<div><b>${esc(name)}</b><br>Tin học văn phòng · Lập trình · Thiết kế · AI</div><div>${c.hot?'Hotline: <b>'+esc(c.hot)+'</b><br>':''}${esc(c.addr||'')}</div>`;
- renderSkf();renderBoard();renderMap();v==='tro-choi'?Game.show():Game.hide();renderCourses();renderPay();renderTrack();renderAdmin()}
+ renderSkf();renderBoard();renderMap();v==='tro-choi'?Game.show():Game.hide();if(v==='lap-trinh'&&render.lastV!=='lap-trinh')SC.show();render.lastV=v;renderCourses();renderPay();renderTrack();renderAdmin()}
 addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 function logout(){admin=false;PW='';PU='';ROLE='';try{sessionStorage.removeItem('ict-pw');sessionStorage.removeItem('ict-pu')}catch(e){}refresh().catch(()=>{});render()}
 
@@ -984,6 +1078,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('select'))return
  if(d.mv){moveModal(d.sid,d.cid,d.mv);return}
  if(d.att2){setAttend(d.sid,d.cid,Number(d.li),d.att2==='a');return}
  if(d.ev2!==undefined){if(!$('#aw-st').querySelector(`option[value="${d.sid}"]`))return;$('#aw-st').value=d.sid;evalLesson(d.sid,d.cid,Number(d.ev2));return}
+ if(d.asedit){editTask(d.asedit);return}if(t.id==='a-addas'){editTask(null);return}if(d.sbview){viewSub(d.sbview);return}
  if(d.redit){editReg(d.redit);return}if(t.id==='a-addrg'){editReg(null);return}
  if(d.adedit){editAdmin(d.adedit);return}if(t.id==='a-addad'){editAdmin(null);return}
  if(d.mt){MT=d.mt;renderMap();return}

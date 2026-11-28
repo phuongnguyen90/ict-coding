@@ -43,7 +43,8 @@
     ['office', 500, 'Đạo diễn PowerPoint', 'Móc khóa'], ['office', 800, 'Họa sĩ Canva', 'Bình nước'], ['office', 1200, 'Trợ lý AI thông thái', 'Tai nghe'],
     ['office', 1800, 'Chuyên gia văn phòng', 'Balo nhỏ'], ['office', 2500, 'Huyền thoại Văn phòng', 'Cúp vinh danh'],
   ].map((m, i) => ({ id: (m[0] === 'code' ? 'c' : 'o') + ((i % 8) + 1), track: m[0], pts: m[1], name: m[2], gift: m[3] }));
-  const KINDS = ['st', 'co', 'rg'];
+  const KINDS = ['st', 'co', 'rg', 'as', 'sb'];
+  const MAXSB = 950000;
   const ph = s => { let d = String(s || '').replace(/\D/g, ''); if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2); return d; };
   const plain = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
   const norm = s => plain(s).toLowerCase().replace(/\s+/g, ' ').trim();
@@ -132,6 +133,33 @@
         else { if (!r.seated || r.invoice) throw E(400, 'Đơn này chưa thể chọn.'); if (!['tiep', 'dung'].includes(b.choice)) throw E(400, 'Lựa chọn không hợp lệ.'); r.choice = b.choice; r.choiceAt = Date.now(); }
         await store.put('rg', r.id, r); return { reg: r };
       }
+      case 'tasks': {
+        const as = await store.all('as');
+        return { tasks: vals(as).filter(a => a.active !== false).map(a => ({ id: a.id, title: a.title, desc: a.desc, points: a.points, course: a.course || '', lesson: a.lesson, starter: !!a.starter, ord: a.ord || 0 })) };
+      }
+      case 'mysubs': case 'submit': {
+        const p = ph(b.phone); const st = await store.all('st'); const s = st[String(b.sid || '')];
+        if (!s || p.length < 9 || ph(s.phone) !== p) throw E(404, 'Không tìm thấy học sinh.');
+        const sb = await store.all('sb');
+        if (action === 'mysubs') return { subs: vals(sb).filter(x => x.sid === s.id) };
+        const as = await store.all('as'); const a = as[String(b.aid || '')];
+        if (!a || a.active === false) throw E(404, 'Bài tập không tồn tại.');
+        const data = String(b.data || '');
+        if (!/^[A-Za-z0-9+/=]+$/.test(data) || data.length < 100) throw E(400, 'Tệp dự án không hợp lệ.');
+        if (data.length > MAXSB) throw E(413, 'Dự án quá lớn (trên 700 KB). Bé xóa bớt âm thanh hoặc hình ảnh lớn rồi nộp lại nhé.');
+        const id = (s.id + '__' + a.id).replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 80); const old = sb[id] || {};
+        if (old.status === 'ok') throw E(400, 'Bài này đã được giáo viên duyệt đạt.');
+        const rec = { sid: s.id, aid: a.id, name: s.name, title: a.title, at: Date.now(), status: 'cho', note: old.note || '', tries: (old.tries || 0) + 1, size: data.length };
+        await store.setBlob('sb:' + id, data); await store.put('sb', id, rec);
+        return { sub: { ...rec, id } };
+      }
+      case 'file': {
+        const id = String(b.id || '').slice(0, 90);
+        if (b.kind === 'starter') { const as = await store.all('as'); if (!as[id] || !as[id].starter) throw E(404, 'Không có bài mẫu.'); return { data: await store.getBlob('as:' + id) || '' }; }
+        const sb = await store.all('sb'); const r = sb[id]; if (!r) throw E(404, 'Không tìm thấy bài nộp.');
+        if (!admin) { const st = await store.all('st'); const s = st[r.sid]; if (!s || ph(s.phone) !== ph(b.phone)) throw E(403, 'Không có quyền xem bài này.'); }
+        return { data: await store.getBlob('sb:' + id) || '' };
+      }
       case 'login':
         if (!admin) throw E(401, 'Tên đăng nhập hoặc mật khẩu chưa đúng.');
         return { ok: true, role: admin.role || admin, name: admin.name || '' };
@@ -140,13 +168,13 @@
     const role = admin.role || admin;
     const full = role === 'owner' || role === 'admin';
     const deny = () => { throw E(403, 'Tài khoản của bạn không có quyền thao tác này.'); };
+    const can = { st: ['owner', 'admin', 'gv'], rg: ['owner', 'admin', 'ke-toan'], co: ['owner', 'admin'], as: ['owner', 'admin', 'gv'], sb: ['owner', 'admin', 'gv'] };
     switch (action) {
       case 'all': {
-        const [center, co, st, rg] = await Promise.all([store.center(), store.all('co'), store.all('st'), store.all('rg')]);
-        return { center: pubCenter(center), courses: vals(co), students: vals(st), regs: vals(rg) };
+        const [center, co, st, rg, as, sb] = await Promise.all([store.center(), store.all('co'), store.all('st'), store.all('rg'), store.all('as'), store.all('sb')]);
+        return { center: pubCenter(center), courses: vals(co), students: vals(st), regs: vals(rg), tasks: vals(as), subs: vals(sb) };
       }
       case 'put': {
-        const can = { st: ['owner', 'admin', 'gv'], rg: ['owner', 'admin', 'ke-toan'], co: ['owner', 'admin'] };
         if (!(can[b.kind] || []).includes(role)) deny();
         if (!KINDS.includes(b.kind) || !/^[A-Za-z0-9_.:-]{1,80}$/.test(String(b.id || ''))) throw E(400, 'Dữ liệu không hợp lệ.');
         const d = b.data && typeof b.data === 'object' ? b.data : null; if (!d) throw E(400, 'Dữ liệu không hợp lệ.');
@@ -154,9 +182,18 @@
         await store.put(b.kind, b.id, d); return { ok: true };
       }
       case 'del':
-        if (!(full || (role === 'ke-toan' && b.kind === 'rg'))) deny();
+        if (!(full || (role === 'ke-toan' && b.kind === 'rg') || (role === 'gv' && (b.kind === 'as' || b.kind === 'sb')))) deny();
+        if (b.kind === 'as') await store.delBlob('as:' + String(b.id)); if (b.kind === 'sb') await store.delBlob('sb:' + String(b.id));
         if (!KINDS.includes(b.kind)) throw E(400, 'Dữ liệu không hợp lệ.');
         await store.del(b.kind, String(b.id)); return { ok: true };
+      case 'starter': {
+        if (!can.as.includes(role)) deny();
+        const id = String(b.aid || ''); const as = await store.all('as'); if (!as[id]) throw E(404, 'Bài tập không tồn tại.');
+        const data = String(b.data || '');
+        if (data && (!/^[A-Za-z0-9+/=]+$/.test(data) || data.length > MAXSB)) throw E(413, 'Tệp mẫu không hợp lệ hoặc quá lớn (tối đa khoảng 700 KB).');
+        if (data) await store.setBlob('as:' + id, data); else await store.delBlob('as:' + id);
+        await store.put('as', id, { ...as[id], starter: !!data }); return { ok: true };
+      }
       case 'center':
         if (!full) deny();
         await store.setCenter(pubCenter(b.data)); return { ok: true };

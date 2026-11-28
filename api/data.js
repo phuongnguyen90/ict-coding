@@ -31,6 +31,9 @@ const store = {
   async del(kind, id) { await cmd('HDEL', K(kind), id); },
   async center() { const v = await cmd('GET', K('center')); return v ? JSON.parse(v) : {}; },
   async setCenter(v) { await cmd('SET', K('center'), JSON.stringify(v)); },
+  async getBlob(k) { return await cmd('GET', K('f:' + k)); },
+  async setBlob(k, v) { await cmd('SET', K('f:' + k), v); },
+  async delBlob(k) { await cmd('DEL', K('f:' + k)); },
 };
 
 function hashPw(salt, pw) { return crypto.scryptSync(String(pw), String(salt), 32).toString('hex'); }
