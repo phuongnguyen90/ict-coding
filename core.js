@@ -1,0 +1,125 @@
+/* Logic dùng chung cho máy chủ (api/data.js) và chế độ xem thử trên trình duyệt. */
+(function (root) {
+  const COURSES = [
+    ['typing', 'Gõ phím 10 ngón thần tốc', 'typing', 8, 600000, 7, 10, '', 1],
+    ['codeorg', 'Code.org – Phiêu lưu thuật toán', 'codeorg', 10, 900000, 6, 10, '', 2],
+    ['scratch1', 'Scratch 1 – Làm game đầu tiên', 'scratch', 12, 1200000, 7, 11, '', 3],
+    ['scratch2', 'Scratch 2 – Game sáng tạo nâng cao', 'scratch', 12, 1300000, 9, 12, 'scratch1', 4],
+    ['word', 'Word – Soạn thảo văn bản đẹp', 'word', 10, 1000000, 9, 15, 'typing', 5],
+    ['ppt', 'PowerPoint – Thuyết trình tỏa sáng', 'ppt', 10, 1000000, 9, 15, '', 6],
+    ['excel', 'Excel – Bảng tính thông minh', 'excel', 12, 1200000, 11, 16, 'word', 7],
+    ['canva', 'Canva – Thiết kế poster và video', 'canva', 8, 900000, 10, 16, '', 8],
+    ['ai', 'AI trong học tập', 'ai', 8, 1100000, 11, 16, '', 9],
+    ['safe', 'Công dân số an toàn', 'safe', 4, 400000, 8, 14, '', 10],
+    ['python', 'Python nhập môn', 'python', 16, 1800000, 12, 16, 'scratch2', 11],
+  ].map(a => ({ id: a[0], name: a[1], skill: a[2], sessions: a[3], fee: a[4], ageMin: a[5], ageMax: a[6], pre: a[7], ord: a[8], sched: '', desc: '' }));
+
+  const SAMPLES = [
+    ['s1', 'Trần Minh Khang', 2015, '0905123456', 'Chị Lan', 1840, { scratch: 620, codeorg: 480, typing: 300, ppt: 240 }, ['typing', 'codeorg', 'scratch1'], [['scratch2', 8, 12]]],
+    ['s2', 'Lê Ngọc Bảo Anh', 2014, '0905222333', 'Anh Tuấn', 1520, { word: 520, ppt: 460, canva: 380 }, ['word', 'ppt'], [['canva', 5, 8]]],
+    ['s3', 'Nguyễn Gia Huy', 2016, '0905123456', 'Chị Lan', 1210, { scratch: 540, codeorg: 390, typing: 200 }, ['codeorg', 'scratch1'], [['typing', 6, 8]]],
+    ['s4', 'Phạm Thảo Vy', 2013, '0914555666', 'Chị Hạnh', 980, { excel: 360, word: 340, ai: 200 }, ['word'], [['excel', 7, 12]]],
+    ['s5', 'Võ Đức Thịnh', 2012, '0935777888', 'Anh Phúc', 860, { ai: 300, canva: 280, ppt: 220 }, ['ppt'], [['ai', 4, 8]]],
+    ['s6', 'Đặng Khánh Linh', 2017, '0905999000', 'Chị Mai', 540, { codeorg: 300, typing: 160 }, [], [['codeorg', 9, 10]]],
+    ['s7', 'Huỳnh Quốc Bảo', 2015, '0914111222', 'Anh Long', 410, { scratch: 260, safe: 110 }, ['safe'], [['scratch1', 4, 12]]],
+    ['s8', 'Bùi Anh Thư', 2014, '0935333444', 'Chị Ngọc', 260, { canva: 180 }, [], [['canva', 3, 8]]],
+  ].map(a => ({
+    id: a[0], name: a[1], by: a[2], school: '', phone: a[3], parent: a[4], points: a[5], skills: a[6], done: a[7],
+    learning: a[8].map(l => ({ c: l[0], att: l[1], total: l[2], start: '2026-10-05' })),
+    log: [{ t: Date.parse('2026-11-25'), d: 20, s: Object.keys(a[6])[0], n: 'Hoàn thành sản phẩm cuối tuần rất tốt' }],
+    photo: '', sample: true, at: 0,
+  }));
+
+  const KINDS = ['st', 'co', 'rg'];
+  const ph = s => { let d = String(s || '').replace(/\D/g, ''); if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2); return d; };
+  const plain = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+  const norm = s => plain(s).toLowerCase().replace(/\s+/g, ' ').trim();
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const str = (v, n) => String(v == null ? '' : v).slice(0, n).trim();
+  const img = p => (typeof p === 'string' && p.length < 120000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)) ? p : '';
+  const vals = o => Object.values(o || {});
+  const E = (status, msg) => { const e = new Error(msg); e.status = status; return e; };
+
+  function pubStudent(s) {
+    return {
+      id: s.id, name: s.name, by: s.by, school: s.school, photo: s.photo, points: s.points || 0, skills: s.skills || {},
+      done: s.done || [], learning: (s.learning || []).map(l => ({ c: l.c, att: l.att, total: l.total })), sample: !!s.sample,
+    };
+  }
+  function pubCenter(c) {
+    c = c || {};
+    return { name: c.name || 'ICT & Coding', hot: c.hot || '', addr: c.addr || '', bin: c.bin || '', acc: c.acc || '', accName: c.accName || '' };
+  }
+  function code() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = 'ICT'; for (let i = 0; i < 5; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+
+  async function handle(store, action, b, admin) {
+    b = b || {};
+    switch (action) {
+      case 'board': {
+        const [center, co, st] = await Promise.all([store.center(), store.all('co'), store.all('st')]);
+        return { center: pubCenter(center), courses: vals(co), students: vals(st).map(pubStudent) };
+      }
+      case 'family': {
+        const p = ph(b.phone); if (p.length < 9) throw E(400, 'Số điện thoại chưa đúng.');
+        const [st, rg] = await Promise.all([store.all('st'), store.all('rg')]);
+        return { students: vals(st).filter(s => ph(s.phone) === p), regs: vals(rg).filter(r => r.phone === p && !r.cancel) };
+      }
+      case 'lookup': {
+        const q = str(b.q, 40).toUpperCase(), p = ph(q);
+        const rg = await store.all('rg');
+        return { regs: vals(rg).filter(r => r.code === q || (p.length >= 9 && r.phone === p)) };
+      }
+      case 'register': {
+        const p = ph(b.phone); if (p.length < 9 || p.length > 12) throw E(400, 'Số điện thoại chưa đúng.');
+        const [co, st, rg] = await Promise.all([store.all('co'), store.all('st'), store.all('rg')]);
+        const ids = [...new Set((Array.isArray(b.courses) ? b.courses : []).map(String))].filter(id => co[id]);
+        if (!ids.length) throw E(400, 'Vui lòng chọn ít nhất một khóa học.');
+        if (vals(rg).filter(r => r.phone === p && !r.paid && !r.cancel).length >= 10) throw E(429, 'Số điện thoại này đang có quá nhiều đơn chờ. Vui lòng liên hệ trung tâm.');
+        const known = b.sid && st[b.sid] && ph(st[b.sid].phone) === p ? st[b.sid] : null;
+        const s = b.student || {};
+        const student = known ? { name: known.name, by: known.by || '', school: known.school || '', photo: '' }
+          : { name: str(s.name, 80), by: Number(s.by) || '', school: str(s.school, 80), photo: img(s.photo) };
+        if (!student.name) throw E(400, 'Vui lòng nhập họ tên học sinh.');
+        let c = code(); while (vals(rg).some(r => r.code === c)) c = code();
+        const r = {
+          id: uid(), code: c, phone: p, parent: str(b.parent, 60), sid: known ? known.id : null, student, courses: ids,
+          amount: ids.reduce((a, id) => a + (Number(co[id].fee) || 0), 0), paid: false, seated: false, cancel: false, at: Date.now(),
+        };
+        await store.put('rg', r.id, r);
+        return { reg: r };
+      }
+      case 'login':
+        if (!admin) throw E(401, 'Mật khẩu chưa đúng.');
+        return { ok: true };
+    }
+    if (!admin) throw E(401, 'Cần đăng nhập quản trị.');
+    switch (action) {
+      case 'all': {
+        const [center, co, st, rg] = await Promise.all([store.center(), store.all('co'), store.all('st'), store.all('rg')]);
+        return { center: pubCenter(center), courses: vals(co), students: vals(st), regs: vals(rg) };
+      }
+      case 'put': {
+        if (!KINDS.includes(b.kind) || !/^[A-Za-z0-9_.:-]{1,80}$/.test(String(b.id || ''))) throw E(400, 'Dữ liệu không hợp lệ.');
+        const d = b.data && typeof b.data === 'object' ? b.data : null; if (!d) throw E(400, 'Dữ liệu không hợp lệ.');
+        if (JSON.stringify(d).length > 200000) throw E(413, 'Dữ liệu quá lớn (ảnh quá nặng?).');
+        await store.put(b.kind, b.id, d); return { ok: true };
+      }
+      case 'del':
+        if (!KINDS.includes(b.kind)) throw E(400, 'Dữ liệu không hợp lệ.');
+        await store.del(b.kind, String(b.id)); return { ok: true };
+      case 'center':
+        await store.setCenter(pubCenter(b.data)); return { ok: true };
+      case 'seed': {
+        const co = await store.all('co');
+        for (const c of COURSES) if (!co[c.id]) await store.put('co', c.id, c);
+        if (b.samples) { const st = await store.all('st'); for (const s of SAMPLES) if (!st[s.id]) await store.put('st', s.id, { ...s, at: Date.now() }); }
+        const center = await store.center(); if (!center || !center.name) await store.setCenter(pubCenter({}));
+        return { ok: true };
+      }
+    }
+    throw E(400, 'Thao tác không hợp lệ.');
+  }
+
+  const Core = { handle, COURSES, SAMPLES, ph, plain, norm, uid, img };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

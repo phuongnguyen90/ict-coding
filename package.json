@@ -1,0 +1,7 @@
+{
+  "name": "ict-coding",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website quản lý trung tâm ICT & Coding: bảng vàng, đăng ký học, học phí QR, theo dõi học tập",
+  "engines": { "node": ">=18" }
+}
