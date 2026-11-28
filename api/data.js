@@ -3,8 +3,10 @@
 const crypto = require('crypto');
 const Core = require('../core.js');
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Tên biến do Vercel/Upstash tự tạo có thể mang tiền tố khác nhau (KV_, STORAGE_, UPSTASH_REDIS_...)
+const envKey = suffix => Object.keys(process.env).find(k => k.endsWith(suffix) && !k.includes('READ_ONLY'));
+const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || process.env[envKey('_REST_API_URL') || envKey('_REST_URL') || ''];
+const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || process.env[envKey('_REST_API_TOKEN') || envKey('_REST_TOKEN') || ''];
 const PREFIX = process.env.DB_PREFIX || 'ict:';
 
 async function cmd(...args) {
