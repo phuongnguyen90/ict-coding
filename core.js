@@ -30,6 +30,12 @@
     photo: '', sample: true, at: 0,
   }));
 
+  const MILESTONES = [
+    [50, 'Mầm non công nghệ', 'Sticker ICT & Coding'], [150, 'Ngón tay tia chớp', 'Bút chì hoạt hình'], [300, 'Nhà sáng chế nhí', 'Sổ tay lập trình'],
+    [500, 'Hiệp sĩ thuật toán', 'Móc khóa robot'], [800, 'Phù thủy văn phòng', 'Bình nước'], [1200, 'Kỹ sư tí hon', 'Chuột máy tính'],
+    [1700, 'Bậc thầy sáng tạo', 'Balo nhỏ'], [2300, 'Ngôi sao ICT', 'Tai nghe'], [3000, 'Kim cương lập trình', 'Giấy khen + quà đặc biệt'],
+    [4000, 'Huyền thoại ICT & Coding', 'Cúp vinh danh'],
+  ].map((m, i) => ({ id: 'm' + (i + 1), pts: m[0], name: m[1], gift: m[2] }));
   const KINDS = ['st', 'co', 'rg'];
   const ph = s => { let d = String(s || '').replace(/\D/g, ''); if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2); return d; };
   const plain = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
@@ -37,18 +43,23 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const str = (v, n) => String(v == null ? '' : v).slice(0, n).trim();
   const img = p => (typeof p === 'string' && p.length < 120000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)) ? p : '';
+  const icon = v => (typeof v === 'string' && /^[a-z0-9-]{1,20}$/.test(v)) ? v : '';
   const vals = o => Object.values(o || {});
   const E = (status, msg) => { const e = new Error(msg); e.status = status; return e; };
 
   function pubStudent(s) {
     return {
-      id: s.id, name: s.name, by: s.by, school: s.school, photo: s.photo, points: s.points || 0, skills: s.skills || {},
-      done: s.done || [], learning: (s.learning || []).map(l => ({ c: l.c, att: l.att, total: l.total })), sample: !!s.sample,
+      id: s.id, name: s.nick || s.name, nick: !!s.nick, icon: s.icon || '', by: s.by, school: s.nick ? '' : s.school, photo: s.nick ? '' : s.photo,
+      points: s.points || 0, skills: s.skills || {},
+      done: s.done || [], learning: (s.learning || []).map(l => ({ c: l.c, att: l.att, total: l.total })), sample: !!s.sample, rewards: s.rewards || {},
     };
   }
   function pubCenter(c) {
     c = c || {};
-    return { name: c.name || 'ICT & Coding', hot: c.hot || '', addr: c.addr || '', bin: c.bin || '', acc: c.acc || '', accName: c.accName || '' };
+    const ms = Array.isArray(c.milestones) && c.milestones.length ? c.milestones : MILESTONES;
+    return { name: c.name || 'ICT & Coding', hot: c.hot || '', addr: c.addr || '', bin: c.bin || '', acc: c.acc || '', accName: c.accName || '',
+      milestones: ms.slice(0, 30).map((m, i) => ({ id: icon(m.id) || 'm' + (i + 1), pts: Math.max(0, Number(m.pts) || 0), name: str(m.name, 60), gift: str(m.gift, 80) }))
+        .sort((a, b) => a.pts - b.pts) };
   }
   function code() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = 'ICT'; for (let i = 0; i < 5; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
 
@@ -78,7 +89,7 @@
         const known = b.sid && st[b.sid] && ph(st[b.sid].phone) === p ? st[b.sid] : null;
         const s = b.student || {};
         const student = known ? { name: known.name, by: known.by || '', school: known.school || '', photo: '' }
-          : { name: str(s.name, 80), by: Number(s.by) || '', school: str(s.school, 80), photo: img(s.photo) };
+          : { name: str(s.name, 80), nick: str(s.nick, 30), icon: icon(s.icon), by: Number(s.by) || '', school: str(s.school, 80), photo: img(s.photo) };
         if (!student.name) throw E(400, 'Vui lòng nhập họ tên học sinh.');
         let c = code(); while (vals(rg).some(r => r.code === c)) c = code();
         const r = {
@@ -87,6 +98,23 @@
         };
         await store.put('rg', r.id, r);
         return { reg: r };
+      }
+      case 'profile': {
+        const p = ph(b.phone); const st = await store.all('st'); const s = st[String(b.sid || '')];
+        if (!s || p.length < 9 || ph(s.phone) !== p) throw E(404, 'Không tìm thấy học sinh.');
+        s.nick = str(b.nick, 30); s.icon = icon(b.icon);
+        await store.put('st', s.id, s); return { ok: true };
+      }
+      case 'redeem': {
+        const p = ph(b.phone); const [st, center] = await Promise.all([store.all('st'), store.center()]); const s = st[String(b.sid || '')];
+        if (!s || p.length < 9 || ph(s.phone) !== p) throw E(404, 'Không tìm thấy học sinh.');
+        const m = pubCenter(center).milestones.find(x => x.id === b.mid);
+        if (!m) throw E(400, 'Chặng không tồn tại.');
+        if ((Number(s.points) || 0) < m.pts) throw E(400, 'Bé chưa tới chặng này.');
+        s.rewards = s.rewards && typeof s.rewards === 'object' ? s.rewards : {};
+        if (s.rewards[m.id]) throw E(400, 'Quà chặng này đã được đổi.');
+        s.rewards[m.id] = { st: 'cho', at: Date.now() };
+        await store.put('st', s.id, s); return { ok: true };
       }
       case 'login':
         if (!admin) throw E(401, 'Mật khẩu chưa đúng.');
@@ -120,6 +148,6 @@
     throw E(400, 'Thao tác không hợp lệ.');
   }
 
-  const Core = { handle, COURSES, SAMPLES, ph, plain, norm, uid, img };
+  const Core = { handle, COURSES, SAMPLES, MILESTONES, ph, plain, norm, uid, img };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
